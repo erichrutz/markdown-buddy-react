@@ -20,6 +20,7 @@ import {
   LibraryBooks,
   Close,
   ContentCopy,
+  InfoOutlined as FileInfoIcon,
 } from '@mui/icons-material';
 import { DirectoryNode, MarkdownFile } from '../types';
 import { OpenedFileEntry } from '../services/fileSystemService';
@@ -28,6 +29,7 @@ import { SurfaceTokens, BRAND } from '../theme/designTokens';
 import { PRODUCT_NAME, isDBBrand } from '../theme/brand';
 import defaultLogo from '../img/logo.svg';
 import { relativeToFolder } from '../utils/filePathClipboard';
+import { FileInfoDialog } from './FileInfoDialog';
 
 const appLogo = isDBBrand ? `${import.meta.env.BASE_URL}img/DB_logo_red_100px_rgb.svg` : defaultLogo;
 
@@ -150,6 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // --- File tree context menu (copy name / path) ---
   const [treeMenu, setTreeMenu] = useState<{ x: number; y: number; node: DirectoryNode } | null>(null);
   const [copyToast, setCopyToast] = useState<string | null>(null);
+  const [infoFile, setInfoFile] = useState<MarkdownFile | null>(null);
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -161,10 +164,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const handleTreeMenuAction = (action: 'name' | 'relative') => {
+  const handleTreeMenuAction = (action: 'name' | 'relative' | 'info') => {
     const node = treeMenu?.node;
     setTreeMenu(null);
     if (!node) return;
+    if (action === 'info') {
+      if (node.file) setInfoFile(node.file);
+      return;
+    }
     copyToClipboard(action === 'name' ? node.name : relativeToFolder(node.path, folderName));
   };
 
@@ -707,7 +714,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <ListItemIcon><ContentCopy fontSize="small" /></ListItemIcon>
           <ListItemText>{t('tree.copyRelativePath')}</ListItemText>
         </MenuItem>
+        {treeMenu?.node.type === 'file' && <Divider />}
+        {treeMenu?.node.type === 'file' && (
+          <MenuItem dense onClick={() => handleTreeMenuAction('info')}>
+            <ListItemIcon><FileInfoIcon fontSize="small" /></ListItemIcon>
+            <ListItemText>{t('fileInfo.menu')}</ListItemText>
+          </MenuItem>
+        )}
       </Menu>
+
+      <FileInfoDialog
+        open={infoFile !== null}
+        file={infoFile}
+        folderName={folderName}
+        onClose={() => setInfoFile(null)}
+      />
 
       <Snackbar
         open={copyToast !== null}
