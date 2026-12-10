@@ -20,8 +20,6 @@ import {
   LibraryBooks,
   Close,
   ContentCopy,
-  DriveFileMove,
-  EditLocationAlt,
 } from '@mui/icons-material';
 import { DirectoryNode, MarkdownFile } from '../types';
 import { OpenedFileEntry } from '../services/fileSystemService';
@@ -29,12 +27,7 @@ import { OutlineEntry } from '../utils/sectionParser';
 import { SurfaceTokens, BRAND } from '../theme/designTokens';
 import { PRODUCT_NAME, isDBBrand } from '../theme/brand';
 import defaultLogo from '../img/logo.svg';
-import {
-  getFolderBasePath,
-  setFolderBasePath,
-  relativeToFolder,
-  joinAbsolutePath,
-} from '../utils/filePathClipboard';
+import { relativeToFolder } from '../utils/filePathClipboard';
 
 const appLogo = isDBBrand ? `${import.meta.env.BASE_URL}img/DB_logo_red_100px_rgb.svg` : defaultLogo;
 
@@ -168,33 +161,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  /** Ask where the opened folder lives on disk (the browser cannot tell us). */
-  const promptBasePath = (): string | null => {
-    if (!folderName) return null;
-    const input = window.prompt(
-      t('tree.basePathPrompt', { folder: folderName }),
-      getFolderBasePath(folderName) || '',
-    );
-    if (input === null) return null;
-    setFolderBasePath(folderName, input);
-    return getFolderBasePath(folderName);
-  };
-
-  const handleTreeMenuAction = (action: 'name' | 'relative' | 'absolute' | 'setBase') => {
+  const handleTreeMenuAction = (action: 'name' | 'relative') => {
     const node = treeMenu?.node;
     setTreeMenu(null);
     if (!node) return;
-    const relative = relativeToFolder(node.path, folderName);
-    if (action === 'name') {
-      copyToClipboard(node.name);
-    } else if (action === 'relative') {
-      copyToClipboard(relative);
-    } else if (action === 'absolute') {
-      const base = (folderName && getFolderBasePath(folderName)) || promptBasePath();
-      if (base) copyToClipboard(joinAbsolutePath(base, relative));
-    } else {
-      promptBasePath();
-    }
+    copyToClipboard(action === 'name' ? node.name : relativeToFolder(node.path, folderName));
   };
 
   // --- Files / Outline split drag ---
@@ -735,15 +706,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <MenuItem dense onClick={() => handleTreeMenuAction('relative')}>
           <ListItemIcon><ContentCopy fontSize="small" /></ListItemIcon>
           <ListItemText>{t('tree.copyRelativePath')}</ListItemText>
-        </MenuItem>
-        <MenuItem dense disabled={!folderName} onClick={() => handleTreeMenuAction('absolute')}>
-          <ListItemIcon><DriveFileMove fontSize="small" /></ListItemIcon>
-          <ListItemText>{t('tree.copyAbsolutePath')}</ListItemText>
-        </MenuItem>
-        <Divider />
-        <MenuItem dense disabled={!folderName} onClick={() => handleTreeMenuAction('setBase')}>
-          <ListItemIcon><EditLocationAlt fontSize="small" /></ListItemIcon>
-          <ListItemText>{t('tree.setBasePath')}</ListItemText>
         </MenuItem>
       </Menu>
 
