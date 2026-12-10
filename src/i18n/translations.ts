@@ -167,7 +167,14 @@ export const translations = {
     tree: {
       sort: 'Sortieren',
       loading: 'Laden…',
-      fileCount: '{{count}} Markdown-Dateien'
+      fileCount: '{{count}} Markdown-Dateien',
+      copyName: 'Dateinamen kopieren',
+      copyRelativePath: 'Relativen Pfad kopieren',
+      copyAbsolutePath: 'Absoluten Pfad kopieren',
+      setBasePath: 'Speicherort des Ordners festlegen…',
+      basePathPrompt: 'Der Browser kennt den absoluten Pfad nicht. Wo liegt der Ordner „{{folder}}“ auf der Festplatte? (vollständiger Pfad, z. B. /Users/name/Dokumente/{{folder}})',
+      copied: 'Kopiert: {{text}}',
+      copyFailed: 'Kopieren in die Zwischenablage fehlgeschlagen'
     },
     viewer: {
       errorLoading: 'Fehler beim Laden',
@@ -429,7 +436,14 @@ export const translations = {
     tree: {
       sort: 'Sort',
       loading: 'Loading…',
-      fileCount: '{{count}} Markdown files'
+      fileCount: '{{count}} Markdown files',
+      copyName: 'Copy file name',
+      copyRelativePath: 'Copy relative path',
+      copyAbsolutePath: 'Copy absolute path',
+      setBasePath: 'Set folder location…',
+      basePathPrompt: 'The browser does not expose absolute paths. Where is the folder "{{folder}}" located on disk? (full path, e.g. /Users/name/Documents/{{folder}})',
+      copied: 'Copied: {{text}}',
+      copyFailed: 'Could not copy to the clipboard'
     },
     viewer: {
       errorLoading: 'Error while loading',

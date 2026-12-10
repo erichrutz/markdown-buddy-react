@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Menu, MenuItem, Divider } from '@mui/material';
+import { Box, Menu, MenuItem, Divider, ListItemIcon, ListItemText, Snackbar } from '@mui/material';
 import {
   FolderOpen,
   Folder,
@@ -19,6 +19,9 @@ import {
   InfoOutlined,
   LibraryBooks,
   Close,
+  ContentCopy,
+  DriveFileMove,
+  EditLocationAlt,
 } from '@mui/icons-material';
 import { DirectoryNode, MarkdownFile } from '../types';
 import { OpenedFileEntry } from '../services/fileSystemService';
@@ -26,6 +29,12 @@ import { OutlineEntry } from '../utils/sectionParser';
 import { SurfaceTokens, BRAND } from '../theme/designTokens';
 import { PRODUCT_NAME, isDBBrand } from '../theme/brand';
 import defaultLogo from '../img/logo.svg';
+import {
+  getFolderBasePath,
+  setFolderBasePath,
+  relativeToFolder,
+  joinAbsolutePath,
+} from '../utils/filePathClipboard';
 
 const appLogo = isDBBrand ? `${import.meta.env.BASE_URL}img/DB_logo_red_100px_rgb.svg` : defaultLogo;
 
@@ -145,6 +154,49 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [folderMenuAnchor, setFolderMenuAnchor] = useState<null | HTMLElement>(null);
   const [sortMenuAnchor, setSortMenuAnchor] = useState<null | HTMLElement>(null);
 
+  // --- File tree context menu (copy name / path) ---
+  const [treeMenu, setTreeMenu] = useState<{ x: number; y: number; node: DirectoryNode } | null>(null);
+  const [copyToast, setCopyToast] = useState<string | null>(null);
+
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyToast(t('tree.copied', { text }));
+    } catch (e) {
+      console.warn('Copy to clipboard failed:', e);
+      setCopyToast(t('tree.copyFailed'));
+    }
+  };
+
+  /** Ask where the opened folder lives on disk (the browser cannot tell us). */
+  const promptBasePath = (): string | null => {
+    if (!folderName) return null;
+    const input = window.prompt(
+      t('tree.basePathPrompt', { folder: folderName }),
+      getFolderBasePath(folderName) || '',
+    );
+    if (input === null) return null;
+    setFolderBasePath(folderName, input);
+    return getFolderBasePath(folderName);
+  };
+
+  const handleTreeMenuAction = (action: 'name' | 'relative' | 'absolute' | 'setBase') => {
+    const node = treeMenu?.node;
+    setTreeMenu(null);
+    if (!node) return;
+    const relative = relativeToFolder(node.path, folderName);
+    if (action === 'name') {
+      copyToClipboard(node.name);
+    } else if (action === 'relative') {
+      copyToClipboard(relative);
+    } else if (action === 'absolute') {
+      const base = (folderName && getFolderBasePath(folderName)) || promptBasePath();
+      if (base) copyToClipboard(joinAbsolutePath(base, relative));
+    } else {
+      promptBasePath();
+    }
+  };
+
   // --- Files / Outline split drag ---
   const splitContainerRef = useRef<HTMLDivElement>(null);
   const [splitRatio, setSplitRatio] = useState(0.5); // fraction of space for files
@@ -232,6 +284,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <React.Fragment key={node.path}>
         <Box
           onClick={activate}
+          onContextMenu={(e: React.MouseEvent) => {
+            e.preventDefault();
+            setTreeMenu({ x: e.clientX, y: e.clientY, node });
+          }}
           sx={{
             display: 'flex', alignItems: 'center', gap: '8px',
             height: 28, fontSize: 13, pl: `${padLeft}px`, pr: '12px',
@@ -663,6 +719,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </Box>
         ))}
       </Box>
+
+      {/* File tree context menu */}
+      <Menu
+        open={treeMenu !== null}
+        onClose={() => setTreeMenu(null)}
+        anchorReference="anchorPosition"
+        anchorPosition={treeMenu ? { top: treeMenu.y, left: treeMenu.x } : undefined}
+        slotProps={{ paper: { sx: { minWidth: 230 } } }}
+      >
+        <MenuItem dense onClick={() => handleTreeMenuAction('name')}>
+          <ListItemIcon><ContentCopy fontSize="small" /></ListItemIcon>
+          <ListItemText>{t('tree.copyName')}</ListItemText>
+        </MenuItem>
+        <MenuItem dense onClick={() => handleTreeMenuAction('relative')}>
+          <ListItemIcon><ContentCopy fontSize="small" /></ListItemIcon>
+          <ListItemText>{t('tree.copyRelativePath')}</ListItemText>
+        </MenuItem>
+        <MenuItem dense disabled={!folderName} onClick={() => handleTreeMenuAction('absolute')}>
+          <ListItemIcon><DriveFileMove fontSize="small" /></ListItemIcon>
+          <ListItemText>{t('tree.copyAbsolutePath')}</ListItemText>
+        </MenuItem>
+        <Divider />
+        <MenuItem dense disabled={!folderName} onClick={() => handleTreeMenuAction('setBase')}>
+          <ListItemIcon><EditLocationAlt fontSize="small" /></ListItemIcon>
+          <ListItemText>{t('tree.setBasePath')}</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <Snackbar
+        open={copyToast !== null}
+        autoHideDuration={2500}
+        onClose={() => setCopyToast(null)}
+        message={copyToast}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      />
     </Box>
   );
 };
