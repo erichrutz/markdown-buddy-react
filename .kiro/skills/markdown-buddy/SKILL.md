@@ -91,14 +91,16 @@ tags:
 
 The sanitizer allows only a fixed set of tags. Stick to Markdown and use HTML only where listed.
 
-| Works | Use instead / avoid |
-|---|---|
-| `**bold**`, `*italic*`, `~~strike~~`, `` `code` `` | `<mark>`, `<details>`, `<summary>`, `<font>`, `<center>` are removed (text stays, styling is lost) |
-| `<br>`, `<sub>`, `<sup>`, `<kbd>`, `<u>`, `<ins>`, `<del>` | `<input>`, `<form>`, `<button>`, `<script>`, `<style>` are removed with their contents |
-| Blockquotes `> text` | GitHub alerts (`> [!NOTE]`) are not supported and show the literal `[!NOTE]`. Use `> **Note:** text` |
-| Footnote-style text in parentheses | Footnotes (`[^1]`) are not supported |
-| Unicode symbols (→, ≤, ✓) | Math (`$...$`, `$$...$$`) is not rendered |
-| Emoji characters (✅ 🚀) | Emoji shortcodes (`:rocket:`) stay as text |
+Allowed inline HTML: `<br>`, `<sub>`, `<sup>`, `<kbd>`, `<u>`, `<ins>`, `<del>`. Everything else should be written in Markdown.
+
+| Avoid | What happens | Write instead |
+|---|---|---|
+| `<mark>`, `<details>`, `<summary>`, `<font>`, `<center>` | Tag is removed, text stays without styling | Markdown: `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, or a separate section |
+| `<input>`, `<form>`, `<button>`, `<script>`, `<style>` | Removed together with their contents | Plain text or a table |
+| GitHub alerts (`> [!NOTE]`) | Shown as a normal blockquote with the literal `[!NOTE]` | `> **Note:** text` |
+| Footnotes (`[^1]`) | Not rendered | A short note in parentheses |
+| Math (`$...$`, `$$...$$`) | Not rendered | Unicode symbols (→, ≤, ×) or a code block |
+| Emoji shortcodes (`:rocket:`) | Stay as text | Emoji characters (🚀 ✅) |
 
 ## File conventions
 
