@@ -181,6 +181,15 @@ The slide header and footer are defined in [`public/presentation/config.json`](p
 - Available placeholders: `{sectionTitle}`, `{continuation}`, `{documentTitle}`, `{fileName}`, `{sectionNumber}`, `{sectionCount}`, `{pageNumber}`, `{pageCount}`, `{date}`, `{time}`, `{author}`.
 - `{author}` comes from an `author:` field in the document's frontmatter and falls back to `defaults.team`.
 
+## Kiro skill for writing documents
+
+The repository ships a [Kiro](https://kiro.dev/docs/skills/) agent skill in [`.kiro/skills/markdown-buddy/`](.kiro/skills/markdown-buddy/SKILL.md). It teaches the agent how to write Markdown that renders and presents well in MarkDown Buddy: slide-friendly section structure, frontmatter, tables, code blocks, links and images, and Mermaid diagrams that pass the app's validation (see [`references/mermaid.md`](.kiro/skills/markdown-buddy/references/mermaid.md)).
+
+- **In this repository:** Kiro picks it up automatically as a workspace skill.
+- **In other projects:** copy the `markdown-buddy` folder to `.kiro/skills/` in that project or to `~/.kiro/skills/` for all projects, or import it in Kiro under *Agent Steering & Skills* from the GitHub folder URL.
+
+Kiro activates it when a request matches its description, or manually with `/markdown-buddy`. The skill follows the open Agent Skills format, so other agents that read `SKILL.md` folders can use it as well.
+
 ## Privacy and browser support
 
 - **Your files stay on your machine.** The app is a static website; files are read in the browser and never uploaded.
