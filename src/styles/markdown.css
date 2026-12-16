@@ -182,17 +182,122 @@
   font-weight: 600;
 }
 
-/* Frontmatter table (agent skill / YAML metadata) */
-.markdown-content .frontmatter-table {
-  margin-bottom: 28px;
+/* Frontmatter as collapsible "page properties" (YAML metadata) */
+.markdown-content .frontmatter-properties {
+  margin: 0 0 24px;
+  font-size: 0.875em;
+  color: var(--md-text-color);
 }
 
-.markdown-content .frontmatter-table th[scope="row"] {
-  width: 1%;
-  white-space: nowrap;
-  vertical-align: top;
-  font-family: 'Noto Sans Mono', monospace;
+.markdown-content .frontmatter-properties > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  font-weight: 600;
+  color: var(--md-secondary-text);
+  border-radius: 4px;
+}
+
+.markdown-content .frontmatter-properties > summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown-content .frontmatter-properties > summary:hover {
+  background: var(--md-table-header-bg);
+  color: var(--md-text-color);
+}
+
+.markdown-content .frontmatter-properties > summary:focus-visible {
+  outline: 2px solid var(--md-link-color);
+  outline-offset: 1px;
+}
+
+.markdown-content .frontmatter-properties .fm-chevron {
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+  transition: transform 150ms ease;
+}
+
+.markdown-content .frontmatter-properties[open] .fm-chevron {
+  transform: none;
+}
+
+.markdown-content .frontmatter-properties .fm-count {
+  font-weight: 400;
   font-size: 0.85em;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--md-table-header-bg);
+  color: var(--md-secondary-text);
+}
+
+.markdown-content .frontmatter-properties[open] .fm-count {
+  display: none;
+}
+
+.markdown-content .frontmatter-properties .fm-rows {
+  padding: 6px 0 4px 24px;
+}
+
+.markdown-content .frontmatter-properties .fm-row {
+  display: grid;
+  grid-template-columns: 18px minmax(90px, 160px) 1fr;
+  align-items: start;
+  column-gap: 12px;
+  padding: 5px 0;
+  line-height: 1.5;
+}
+
+.markdown-content .frontmatter-properties .fm-icon {
+  margin-top: 2px;
+  color: var(--md-secondary-text);
+}
+
+.markdown-content .frontmatter-properties .fm-key {
+  color: var(--md-secondary-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.markdown-content .frontmatter-properties .fm-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.markdown-content .frontmatter-properties .fm-empty {
+  color: var(--md-secondary-text);
+}
+
+.markdown-content .frontmatter-properties .fm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.markdown-content .frontmatter-properties .fm-chip {
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  background: var(--md-table-header-bg);
+}
+
+.markdown-content .frontmatter-properties .fm-pill {
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  border: 1px solid var(--md-border-color);
+  color: var(--md-text-color);
+}
+
+.markdown-content .frontmatter-properties a.fm-pill:hover {
+  border-color: var(--md-link-color);
+  color: var(--md-link-color);
+  text-decoration: none;
 }
 
 /* Links */

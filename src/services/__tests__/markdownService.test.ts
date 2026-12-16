@@ -35,7 +35,7 @@ describe('MarkdownService', () => {
   });
 
   describe('Frontmatter (agent skill) rendering', () => {
-    it('renders a leading YAML frontmatter block as a table', async () => {
+    it('renders a leading YAML frontmatter block as collapsible page properties', async () => {
       const md = [
         '---',
         'name: caveman',
@@ -48,17 +48,18 @@ describe('MarkdownService', () => {
       ].join('\n');
 
       const html = await MarkdownService.renderMarkdown(md);
-      expect(html).toContain('class="frontmatter-table"');
+      expect(html).toContain('class="frontmatter-properties"');
+      expect(html).toContain('<summary');
       expect(html).toContain('caveman');
       expect(html).toContain('Terse smart caveman style');
-      // Body still rendered after the table.
+      // Body still rendered after the properties block.
       expect(html).toContain('<h1');
       expect(html).toContain('Hello');
       // No stray <hr> from the "---" delimiters.
       expect(html).not.toContain('<hr');
     });
 
-    it('folds ">" block scalar values into a single cell', async () => {
+    it('folds ">" block scalar values into a single value', async () => {
       const md = [
         '---',
         'description: >',
@@ -75,7 +76,7 @@ describe('MarkdownService', () => {
 
     it('leaves content without frontmatter untouched', async () => {
       const html = await MarkdownService.renderMarkdown('# Title\n\ntext');
-      expect(html).not.toContain('frontmatter-table');
+      expect(html).not.toContain('frontmatter-properties');
       expect(html).toContain('<h1');
     });
 

@@ -206,6 +206,9 @@ export const translations = {
       close: 'Schließen',
       readError: 'Die Datei konnte nicht gelesen werden.'
     },
+    frontmatter: {
+      title: 'Seiteneigenschaften'
+    },
     tree: {
       sort: 'Sortieren',
       loading: 'Laden…',
@@ -513,6 +516,9 @@ export const translations = {
       no: 'no',
       close: 'Close',
       readError: 'The file could not be read.'
+    },
+    frontmatter: {
+      title: 'Page properties'
     },
     tree: {
       sort: 'Sort',

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
 import DOMPurify from 'dompurify';
+import { setFrontmatterOpen } from '../utils/frontmatterProperties';
 import { MarkdownFile } from '../types';
 import { SurfaceTokens, DOC_WIDTH_MAX } from '../theme/designTokens';
 import { LoadingIndicator } from './LoadingIndicator';
@@ -59,14 +60,14 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
         'ul', 'ol', 'li', 'dl', 'dt', 'dd',
         'blockquote', 'pre', 'code', 'kbd', 'samp', 'var', 'sub', 'sup',
         'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption',
-        'a', 'img', 'hr',
+        'a', 'img', 'hr', 'details', 'summary',
         'svg', 'g', 'path', 'rect', 'circle', 'line', 'text', 'tspan',
         'marker', 'polygon', 'polyline', 'ellipse',
       ],
       ALLOWED_ATTR: [
         'class', 'id', 'style', 'title', 'aria-*', 'data-*',
         'href', 'target', 'rel', 'src', 'alt', 'width', 'height',
-        'colspan', 'rowspan', 'align', 'valign',
+        'colspan', 'rowspan', 'align', 'valign', 'open',
         'viewBox', 'xmlns', 'fill', 'stroke', 'stroke-width', 'stroke-dasharray',
         'x', 'y', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'points', 'x1', 'y1', 'x2', 'y2',
       ],
@@ -78,6 +79,22 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
   }, [content]);
 
   const fontPx = Math.round(16 * zoom / 100);
+
+  // Remember whether the frontmatter "page properties" block is expanded.
+  // 'toggle' does not bubble, so listen in the capture phase.
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const onToggle = (e: Event) => {
+      const target = e.target as HTMLElement;
+      if (target instanceof HTMLDetailsElement && target.classList.contains('frontmatter-properties')) {
+        setFrontmatterOpen(target.open);
+      }
+    };
+    el.addEventListener('toggle', onToggle, true);
+    return () => el.removeEventListener('toggle', onToggle, true);
+    // Re-attach when the content element is (re)mounted after loading states.
+  }, [sanitizedContent, loading]);
 
   // Process content after render
   useEffect(() => {

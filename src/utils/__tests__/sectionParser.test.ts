@@ -75,6 +75,24 @@ describe('parseSectionsFromHTML', () => {
     // A following heading opens its own section, not appended to Metadata.
     expect(sections[1]!.blocks.map((b) => b.type)).toEqual(['paragraph']);
   });
+
+  it('turns a page properties block into a table slide titled by its summary', () => {
+    const html = `
+      <details class="frontmatter-properties"><summary><span>Page properties</span><span class="fm-count">2</span></summary>
+        <div class="fm-rows">
+          <div class="fm-row"><span class="fm-key">title</span><span class="fm-value">Doc</span></div>
+          <div class="fm-row"><span class="fm-key">tags</span><span class="fm-value"><span class="fm-chip">a</span><span class="fm-chip">b</span></span></div>
+        </div>
+      </details>
+      <h1>Intro</h1>
+    `;
+    const sections = parseSectionsFromHTML(html);
+    expect(sections.map((s) => s.title)).toEqual(['Page properties', 'Intro']);
+    const slide = sections[0]!.blocks[0]!.html;
+    expect(slide).toContain('<table');
+    expect(slide).toContain('<td>a, b</td>');
+    expect(slide).not.toContain('<details');
+  });
 });
 
 describe('formatSectionSummary', () => {

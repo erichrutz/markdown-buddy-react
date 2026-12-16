@@ -2,6 +2,13 @@ import { marked } from 'marked';
 import hljs from 'highlight.js';
 import mermaid from 'mermaid';
 import { PlantUMLService } from './plantumlService';
+import i18next from 'i18next';
+import {
+  splitFrontmatter,
+  parseFrontmatter,
+  renderFrontmatterProperties,
+  isFrontmatterOpen,
+} from '../utils/frontmatterProperties';
 
 export class MarkdownService {
   private static initialized = false;
@@ -168,11 +175,11 @@ export class MarkdownService {
     
     try {
       // Agent skill files (and any doc) may start with a YAML frontmatter
-      // block delimited by "---" lines. Render that metadata as a table
-      // instead of letting marked turn it into an <hr> + loose text.
-      const { table, body } = this.extractFrontmatterTable(content);
+      // block delimited by "---" lines. Render that metadata as a collapsible
+      // properties block instead of letting marked turn it into an <hr> + loose text.
+      const { html: properties, body } = this.extractFrontmatter(content);
       const html = await marked.parse(body);
-      return table ? table + html : html;
+      return properties ? properties + html : html;
     } catch (error) {
       console.error('Markdown rendering error:', error);
       throw new Error('Failed to render markdown content');
@@ -181,123 +188,23 @@ export class MarkdownService {
 
   /**
    * Detect a leading YAML frontmatter block delimited by "---" lines and
-   * convert it into an HTML table. Returns the table HTML (empty when no
-   * frontmatter is present) and the remaining markdown body.
-   *
-   * Supported YAML shapes (kept intentionally simple, no external dep):
-   *   key: value
-   *   key: >          (folded block scalar — following indented lines joined)
-   *   key: |          (literal block scalar — following indented lines joined with <br>)
-   *   key:            (followed by "- item" list lines)
+   * render it as a collapsible "page properties" block. Returns that HTML
+   * (empty when no frontmatter is present) and the remaining markdown body.
    */
-  private static extractFrontmatterTable(content: string): { table: string; body: string } {
-    // Must start with "---" on the very first line (allow leading BOM/whitespace-free).
-    const fmMatch = content.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
-    if (!fmMatch) {
-      return { table: '', body: content };
-    }
+  private static extractFrontmatter(content: string): { html: string; body: string } {
+    const { block, body } = splitFrontmatter(content);
+    if (block === null) return { html: '', body: content };
 
-    const rawBlock = fmMatch[1] ?? '';
-    const body = content.slice(fmMatch[0].length);
+    const entries = parseFrontmatter(block);
+    // Nothing parseable: leave content untouched so we don't hide data.
+    if (entries.length === 0) return { html: '', body: content };
 
-    const rows = this.parseFrontmatterBlock(rawBlock);
-    if (rows.length === 0) {
-      // Nothing parseable — leave content untouched so we don't hide data.
-      return { table: '', body: content };
-    }
-
-    const esc = (s: string) => this.escapeHtml(s);
-    const bodyRows = rows
-      .map(
-        ([key, value]) =>
-          `<tr><th scope="row">${esc(key)}</th><td>${value}</td></tr>`,
-      )
-      .join('');
-
-    const table =
-      `<table class="frontmatter-table" data-frontmatter="true">` +
-      `<thead><tr><th>Key</th><th>Value</th></tr></thead>` +
-      `<tbody>${bodyRows}</tbody></table>`;
-
-    return { table, body };
-  }
-
-  /**
-   * Parse a YAML frontmatter block into [key, valueHtml] pairs.
-   * Values are HTML-escaped; multi-line/list values are collapsed into a
-   * single cell. Nested structures are flattened with a best-effort join.
-   */
-  private static parseFrontmatterBlock(block: string): Array<[string, string]> {
-    const lines = block.split(/\r?\n/);
-    const rows: Array<[string, string]> = [];
-    const esc = (s: string) => this.escapeHtml(s);
-
-    let i = 0;
-    while (i < lines.length) {
-      const line = lines[i] ?? '';
-
-      // Skip blank lines and comments at the top level.
-      if (!line.trim() || /^\s*#/.test(line)) {
-        i++;
-        continue;
-      }
-
-      // Match a top-level "key:" or "key: value" (no leading indentation).
-      const kv = line.match(/^([^\s:][^:]*?):[ \t]*(.*)$/);
-      if (!kv) {
-        i++;
-        continue;
-      }
-
-      const key = (kv[1] ?? '').trim();
-      let inlineValue = (kv[2] ?? '').trim();
-      const collected: string[] = [];
-      let joinWith = ' ';
-
-      // Block scalar indicators.
-      if (inlineValue === '>' || inlineValue === '|') {
-        joinWith = inlineValue === '|' ? '<br>' : ' ';
-        inlineValue = '';
-      } else if (inlineValue) {
-        // Strip surrounding quotes on simple inline values.
-        inlineValue = inlineValue.replace(/^["'](.*)["']$/, '$1');
-      }
-
-      // Consume following indented continuation / list lines.
-      let j = i + 1;
-      while (j < lines.length) {
-        const next = lines[j] ?? '';
-        if (!next.trim()) {
-          // Blank line: keep scanning within an indented block, stop otherwise.
-          if (/^\s+/.test(lines[j + 1] || '')) {
-            j++;
-            continue;
-          }
-          break;
-        }
-        if (!/^\s+/.test(next)) break; // dedent → next top-level key
-
-        const listItem = next.match(/^\s+-\s+(.*)$/);
-        if (listItem) {
-          collected.push(esc((listItem[1] ?? '').trim().replace(/^["'](.*)["']$/, '$1')));
-        } else {
-          collected.push(esc(next.trim()));
-        }
-        j++;
-      }
-
-      let valueHtml: string;
-      if (collected.length > 0) {
-        valueHtml = (inlineValue ? esc(inlineValue) + joinWith : '') + collected.join(joinWith);
-      } else {
-        valueHtml = esc(inlineValue);
-      }
-
-      rows.push([key, valueHtml]);
-      i = j;
-    }
-
-    return rows;
+    const html = renderFrontmatterProperties(entries, {
+      label: i18next.isInitialized ? i18next.t('frontmatter.title') : 'Page properties',
+      open: isFrontmatterOpen(),
+      escape: (s) => this.escapeHtml(s),
+    });
+    return { html, body };
   }
 
   static async processMermaidDiagrams(container: HTMLElement): Promise<void> {
