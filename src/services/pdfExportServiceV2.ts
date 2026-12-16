@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { MarkdownFile } from '../types';
+import { readPropertyRows } from '../utils/frontmatterProperties';
 
 export interface PDFExportOptions {
   format: 'A4' | 'Letter' | 'Legal';
@@ -260,6 +261,18 @@ export class PDFExportServiceV2 {
               content: element.textContent || '',
               style: 'italic'
             });
+            break;
+
+          case 'details':
+            if (element.classList.contains('frontmatter-properties')) {
+              parsed.push({
+                type: 'table',
+                content: readPropertyRows(element).map(([k, v]) => `${k} | ${v}`).join('\n'),
+                style: 'normal'
+              });
+            } else {
+              Array.from(node.childNodes).forEach(processNode);
+            }
             break;
 
           case 'blockquote':

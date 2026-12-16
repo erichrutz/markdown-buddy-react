@@ -3,6 +3,8 @@
  * Each section has a title, level, and HTML content blocks.
  */
 
+import { readPropertyRows } from './frontmatterProperties';
+
 export interface SectionBlock {
   type: 'paragraph' | 'list' | 'code' | 'other';
   html: string;
@@ -69,15 +71,34 @@ export function parseSectionsFromDOM(container: HTMLElement): Section[] {
     const tag = el.tagName.toLowerCase();
     const isHeading = /^h[1-3]$/.test(tag);
 
-    // A leading frontmatter table (agent skill / YAML metadata) appears before
-    // any heading. Promote it to its own intro slide so presentation mode
-    // shows the metadata instead of silently dropping pre-heading content.
-    if (!current && tag === 'table' && el.classList.contains('frontmatter-table')) {
+    // Leading frontmatter (agent skill / YAML metadata) appears before any
+    // heading. Promote it to its own intro slide so presentation mode shows
+    // the metadata instead of silently dropping pre-heading content. On a
+    // slide it is shown as a plain table rather than a collapsible block.
+    const isLegacyTable = tag === 'table' && el.classList.contains('frontmatter-table');
+    const isProperties = tag === 'details' && el.classList.contains('frontmatter-properties');
+    if (!current && (isLegacyTable || isProperties)) {
+      let html = el.outerHTML;
+      let title = 'Metadata';
+      if (isProperties) {
+        title = el.querySelector('summary')?.textContent?.replace(/\d+$/, '').trim() || title;
+        const esc = (v: string) => {
+          const d = document.createElement('div');
+          d.textContent = v;
+          return d.innerHTML;
+        };
+        html =
+          '<table class="frontmatter-table"><tbody>' +
+          readPropertyRows(el)
+            .map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`)
+            .join('') +
+          '</tbody></table>';
+      }
       current = {
         id: `sec-${sections.length}`,
-        title: 'Metadata',
+        title,
         level: 1,
-        blocks: [{ type: 'other', html: el.outerHTML }],
+        blocks: [{ type: 'other', html }],
         summary: { ...EMPTY_SUMMARY },
       };
       sections.push(current);
