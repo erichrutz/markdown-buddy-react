@@ -27,7 +27,7 @@ export type PropertyKind = 'text' | 'tags' | 'list' | 'links' | 'date' | 'boolea
 
 export const FRONTMATTER_OPEN_KEY = 'markdownBuddy.frontmatterOpen';
 
-const FRONTMATTER_RE = /^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const FRONTMATTER_RE = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 
 function unquote(s: string): string {
   return s.trim().replace(/^(["'])(.*)\1$/, '$2');
