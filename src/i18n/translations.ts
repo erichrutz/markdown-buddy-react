@@ -206,6 +206,10 @@ export const translations = {
       close: 'Schließen',
       readError: 'Die Datei konnte nicht gelesen werden.'
     },
+    notesOverview: {
+      title: 'NOTIZEN',
+      empty: 'Noch keine Notizen in diesem Ordner. Text mit gedrückter Shift-Taste markieren und auf die Markierung klicken, um eine Notiz hinzuzufügen.'
+    },
     fullTextSearch: {
       title: 'SUCHE',
       placeholder: 'In allen Dateien suchen…',
@@ -532,6 +536,10 @@ export const translations = {
       no: 'no',
       close: 'Close',
       readError: 'The file could not be read.'
+    },
+    notesOverview: {
+      title: 'NOTES',
+      empty: 'No notes in this folder yet. Hold Shift while selecting text to highlight it, then click the highlight to add a note.'
     },
     fullTextSearch: {
       title: 'SEARCH',

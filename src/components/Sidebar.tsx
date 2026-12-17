@@ -32,6 +32,7 @@ import defaultLogo from '../img/logo.svg';
 import { relativeToFolder } from '../utils/filePathClipboard';
 import { FileInfoDialog } from './FileInfoDialog';
 import { SearchPanel, SearchHitTarget } from './SearchPanel';
+import { NotesOverview, NoteGroup } from './NotesOverview';
 import { SearchDocument } from '../utils/fullTextSearch';
 import { IndexStatus } from '../hooks/useFullTextSearch';
 
@@ -89,6 +90,11 @@ interface SidebarProps {
   searchFocusSignal: number;
   onRebuildSearchIndex: () => void;
   onSearchHitClick: (target: SearchHitTarget) => void;
+  // Notes of all documents
+  notesSectionOpen: boolean;
+  onToggleNotesSection: () => void;
+  noteGroups: NoteGroup[];
+  onNoteOpen: (path: string, markId: string | null, el: HTMLElement) => void;
   // Sort
   sortDescending: boolean;
   onSortChange: (desc: boolean) => void;
@@ -159,6 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   sortDescending, onSortChange,
   searchSectionOpen, onToggleSearchSection, searchQuery, onSearchQueryChange,
   searchDocuments, searchStatus, searchFocusSignal, onRebuildSearchIndex, onSearchHitClick,
+  notesSectionOpen, onToggleNotesSection, noteGroups, onNoteOpen,
 }) => {
   const { t } = useTranslation();
   const [filter, setFilter] = useState('');
@@ -712,6 +719,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </Box>
       )}
+
+      {/* ===== Notes of all documents ===== */}
+      {showFilesSection && (() => {
+        const noteCount = noteGroups.reduce((n, g) => n + g.marks.length + (g.scratchpad.trim() ? 1 : 0), 0);
+        return (
+          <Box sx={{
+            flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0,
+            maxHeight: notesSectionOpen ? '40%' : undefined,
+            borderTop: `1px solid ${tokens.border}`,
+          }}>
+            <SectionHeader
+              label={t('notesOverview.title')}
+              isOpen={notesSectionOpen}
+              onToggle={onToggleNotesSection}
+              rightContent={noteCount > 0 ? (
+                <Box sx={{ fontSize: 11, color: tokens.fg2, background: tokens.hover, px: '6px', borderRadius: '8px', mr: '2px' }}>
+                  {noteCount}
+                </Box>
+              ) : undefined}
+            />
+            {notesSectionOpen && (
+              <NotesOverview
+                tokens={tokens}
+                groups={noteGroups}
+                currentPath={selectedFile?.path ?? null}
+                folderName={folderName}
+                onOpen={onNoteOpen}
+              />
+            )}
+          </Box>
+        );
+      })()}
 
       {/* ===== Utility bar ===== */}
       <Box sx={{

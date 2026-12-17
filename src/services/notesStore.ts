@@ -61,6 +61,23 @@ export function saveNotes(fileKey: string, notes: FileNotes): void {
   }
 }
 
+/** All stored notes in this browser, keyed by document path. */
+export function listStoredNotes(): Array<{ fileKey: string; notes: FileNotes }> {
+  const out: Array<{ fileKey: string; notes: FileNotes }> = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(PREFIX)) continue;
+      const fileKey = key.slice(PREFIX.length);
+      const notes = loadNotes(fileKey);
+      if (notes.marks.length > 0 || notes.scratchpad.trim()) out.push({ fileKey, notes });
+    }
+  } catch (e) {
+    console.warn('Failed to list notes:', e);
+  }
+  return out;
+}
+
 export interface ExportLabels {
   title: string;
   exported: string;

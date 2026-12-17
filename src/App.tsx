@@ -37,6 +37,8 @@ import { ViewMode } from './components/Toolbar';
 import { useFullTextSearch } from './hooks/useFullTextSearch';
 import { SearchHitTarget } from './components/SearchPanel';
 import { locateHit } from './utils/fullTextSearch';
+import { NoteGroup } from './components/NotesOverview';
+import { listStoredNotes } from './services/notesStore';
 import './i18n/i18n';
 import './styles/markdown.css';
 
@@ -140,6 +142,7 @@ function App() {
   const [searchSectionOpen, setSearchSectionOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocusSignal, setSearchFocusSignal] = useState(0);
+  const [notesSectionOpen, setNotesSectionOpen] = useState(false);
   const [activeOutlineId, setActiveOutlineId] = useState<string | null>(null);
   const [sortDescending, setSortDescending] = useState(false);
   const sidebarDragging = useRef(false);
@@ -321,12 +324,23 @@ function App() {
   // pending jump to a full-text search hit in this file.
   const currentPathRef = useRef<string | null>(null);
   currentPathRef.current = currentFile?.path ?? null;
+  // Pending jump to a highlight (or the document note) of another file,
+  // requested from the notes section of the sidebar.
+  const pendingNoteJump = useRef<{ path: string; markId: string | null; el: HTMLElement } | null>(null);
+  const openNoteRef = useRef<(markId: string | null, el: HTMLElement) => void>(() => {});
+
   const handleDocRendered = useCallback((container: HTMLElement | null) => {
     reanchorDoc(container);
     const target = pendingSearchJump.current;
     if (container && target && target.path === currentPathRef.current) {
       pendingSearchJump.current = null;
       revealSearchHit(container, target);
+    }
+    const note = pendingNoteJump.current;
+    if (container && note && note.path === currentPathRef.current) {
+      pendingNoteJump.current = null;
+      // Let React publish the re-anchored marks first.
+      requestAnimationFrame(() => openNoteRef.current(note.markId, note.el));
     }
   }, [reanchorDoc, revealSearchHit]);
 
@@ -544,9 +558,11 @@ function App() {
         const r = markRect(id);
         if (r) { setNoteEditor({ id, top: r.bottom + 8, left: r.left }); return; }
       }
-      // Detached or not rendered: open next to the panel entry.
+      // Detached or not rendered: open next to the list entry (left of the
+      // notes panel on the right, right of the sidebar on the left).
       const b = entry.getBoundingClientRect();
-      setNoteEditor({ id, top: b.top, left: Math.max(8, b.left - 352) });
+      const left = b.left > window.innerWidth / 2 ? Math.max(8, b.left - 352) : b.right + 8;
+      setNoteEditor({ id, top: b.top, left });
     };
     if (view !== 'doc') {
       setView('doc');
@@ -555,6 +571,48 @@ function App() {
       show();
     }
   }, [view, scrollToMark, markRect]);
+
+  /** Open a highlight's note in the current document, or the notes panel for the document note. */
+  openNoteRef.current = (markId: string | null, el: HTMLElement) => {
+    if (markId) handleOpenMarkFromPanel(markId, el);
+    else setNotesOpen(true);
+  };
+
+  // Highlights and notes of all documents in the folder, for the sidebar.
+  const noteGroups = useMemo<NoteGroup[]>(() => {
+    const byPath = new Map(combinedAllFiles.filter(f => f.type === 'markdown').map(f => [f.path, f]));
+    const groups: NoteGroup[] = [];
+    for (const { fileKey, notes } of listStoredNotes()) {
+      const file = byPath.get(fileKey);
+      if (!file || fileKey === currentFile?.path) continue;
+      groups.push({
+        path: fileKey,
+        name: file.name,
+        scratchpad: notes.scratchpad,
+        marks: [...notes.marks]
+          .sort((a, b) => a.anchor.start - b.anchor.start)
+          .map(m => ({ id: m.id, text: m.anchor.text, note: m.note, heading: m.heading })),
+      });
+    }
+    // The open document: use the live state (it also knows detached highlights).
+    if (currentFile && byPath.has(currentFile.path) && (marks.length > 0 || scratchpad.trim())) {
+      groups.push({ path: currentFile.path, name: currentFile.name, scratchpad, marks });
+    }
+    return groups.sort((a, b) => a.path.localeCompare(b.path));
+    // notesSectionOpen: re-read the storage whenever the section is opened.
+  }, [combinedAllFiles, currentFile, marks, scratchpad, notesSectionOpen]);
+
+  const handleNoteOpen = useCallback((path: string, markId: string | null, el: HTMLElement) => {
+    if (currentFile?.path === path) {
+      openNoteRef.current(markId, el);
+      return;
+    }
+    const file = combinedAllFiles.find(f => f.path === path);
+    if (!file) return;
+    pendingNoteJump.current = { path, markId, el };
+    setView('doc');
+    handleFileSelect(file);
+  }, [currentFile, combinedAllFiles, handleFileSelect]);
 
   const handleCopyNotes = useCallback(async () => {
     if (!currentFile) return;
@@ -702,6 +760,10 @@ function App() {
             searchFocusSignal={searchFocusSignal}
             onRebuildSearchIndex={fullTextSearch.rebuild}
             onSearchHitClick={handleSearchHitClick}
+            notesSectionOpen={notesSectionOpen}
+            onToggleNotesSection={() => setNotesSectionOpen(o => !o)}
+            noteGroups={noteGroups}
+            onNoteOpen={handleNoteOpen}
           />
 
           {/* Sidebar resize handle */}
