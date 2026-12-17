@@ -1,16 +1,18 @@
-import { HelpContent, HelpSection, termId } from './types';
+import { HelpContent, HelpSection, HelpIconName, ShowMe, termId } from './types';
 
 // ---------------------------------------------------------------------------
-// Inline markup: **bold**, `code`, {Term} and {Term|label}
+// Inline markup: **bold**, `code`, {Term}, {Term|label} and [icon:name]
 // ---------------------------------------------------------------------------
 
 export type RichToken =
   | { kind: 'text'; text: string }
   | { kind: 'bold'; children: RichToken[] }
   | { kind: 'code'; text: string }
-  | { kind: 'term'; term: string; label: string };
+  | { kind: 'term'; term: string; label: string }
+  | { kind: 'icon'; name: HelpIconName };
 
-const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\{[^{}|]+(?:\|[^{}]+)?\})/g;
+const ICONS: readonly HelpIconName[] = ['start', 'present', 'notes', 'trouble', 'play', 'pointer'];
+const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\{[^{}|]+(?:\|[^{}]+)?\}|\[icon:[a-z]+\])/g;
 
 export function parseRichText(input: string): RichToken[] {
   const tokens: RichToken[] = [];
@@ -23,6 +25,9 @@ export function parseRichText(input: string): RichToken[] {
       tokens.push({ kind: 'bold', children: parseRichText(raw.slice(2, -2)) });
     } else if (raw.startsWith('`')) {
       tokens.push({ kind: 'code', text: raw.slice(1, -1) });
+    } else if (raw.startsWith('[icon:')) {
+      const name = raw.slice(6, -1) as HelpIconName;
+      tokens.push(ICONS.includes(name) ? { kind: 'icon', name } : { kind: 'text', text: raw });
     } else {
       const [term = '', label] = raw.slice(1, -1).split('|');
       tokens.push({ kind: 'term', term: term.trim(), label: (label ?? term).trim() });
@@ -39,6 +44,7 @@ export function plainText(input: string): string {
     switch (tok.kind) {
       case 'text': case 'code': return tok.text;
       case 'term': return tok.label;
+      case 'icon': return '';
       case 'bold': return tok.children.map(flat).join('');
     }
   }).join('');
@@ -91,6 +97,17 @@ export function collectLinks(content: HelpContent): Array<{ to: string; from: st
   return links;
 }
 
+/** Every "Zeig's mir" of the content, with where it was found. */
+export function collectShowMes(content: HelpContent): Array<{ show: ShowMe; from: string }> {
+  const out: Array<{ show: ShowMe; from: string }> = [];
+  for (const s of content.SECTIONS) {
+    if (s.type === 'howto') s.steps.forEach(st => st.show && out.push({ show: st.show, from: `${s.id}:${st.title}` }));
+    if (s.type === 'troubleshoot') s.items.forEach(it => it.show && out.push({ show: it.show, from: `${s.id}:${it.symptom}` }));
+    if (s.type === 'decision') Object.values(s.results).forEach(r => r.show && out.push({ show: r.show, from: `${s.id}:${r.title}` }));
+  }
+  return out;
+}
+
 /** All strings of the content that may carry inline markup. */
 export function collectTexts(content: HelpContent): string[] {
   const texts: string[] = [];
@@ -109,6 +126,7 @@ export function collectTexts(content: HelpContent): string[] {
     }
   }
   Object.values(content.GLOSSARY).forEach(g => add(g.def));
+  collectShowMes(content).forEach(m => add(m.show.text));
   return texts;
 }
 

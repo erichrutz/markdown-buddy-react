@@ -56,7 +56,7 @@ MarkDown Buddy is the tool I wanted: point it at a folder, read comfortably, and
 - Header and footer of the slides are configurable (see [Presentation config](#presentation-config))
 
 **Other**
-- Interactive help (button **Help** in the sidebar or `F1`): getting-started guides with steps to tick off, a troubleshooter, a “how do I share this?” decision helper, FAQ, shortcuts and a glossary, all searchable
+- Interactive help (button **Help** in the sidebar or `F1`): getting-started guides with steps to tick off, a troubleshooter, a “how do I share this?” decision helper, FAQ, shortcuts and a glossary, all searchable; **Show me** dims the app and points at the button or area a step talks about
 - PDF export with embedded diagrams
 - Opens the current file in VS Code
 - English and German interface

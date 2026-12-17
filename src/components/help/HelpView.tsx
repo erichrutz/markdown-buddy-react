@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
 import { HelpOutline, Close, Search, AccessTime, PersonOutline } from '@mui/icons-material';
 import { SurfaceTokens, BRAND, PRODUCT_NAME } from '../../theme/designTokens';
-import { HelpContent, HelpSection } from '../../help/types';
+import { HelpContent, HelpSection, ShowMe } from '../../help/types';
+import { CoachTarget } from '../../help/coachTargets';
+import { HelpIcon } from './HelpIcons';
 import { buildTargetIndex, searchHelp } from '../../help/helpModel';
 import { HelpContext, HelpCtx, RichText, helpDomId, flashSx } from './helpContext';
 import {
@@ -21,6 +23,9 @@ interface HelpViewProps {
   jumpRequest?: HelpJumpRequest | null;
   /** Reports the section currently at the top of the view. */
   onActiveSectionChange?: (id: string | null) => void;
+  /** "Zeig's mir": close the help and point at an element of the app. */
+  onShowMe?: (show: ShowMe, returnTo: string) => void;
+  showMeAvailable?: (target: CoachTarget) => boolean;
 }
 
 const TRANSITION = 'background 180ms cubic-bezier(.4,0,.2,1), color 180ms cubic-bezier(.4,0,.2,1)';
@@ -36,7 +41,9 @@ const SectionBody: React.FC<{ section: HelpSection }> = ({ section }) => {
   }
 };
 
-export const HelpView: React.FC<HelpViewProps> = ({ tokens, content, onClose, jumpRequest, onActiveSectionChange }) => {
+export const HelpView: React.FC<HelpViewProps> = ({
+  tokens, content, onClose, jumpRequest, onActiveSectionChange, onShowMe, showMeAvailable = () => true,
+}) => {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -90,7 +97,7 @@ export const HelpView: React.FC<HelpViewProps> = ({ tokens, content, onClose, ju
     return () => scroller.removeEventListener('scroll', update);
   }, [content, onActiveSectionChange]);
 
-  const ctx: HelpCtx = { tokens, glossary: content.GLOSSARY, jump, revealed, flashId };
+  const ctx: HelpCtx = { tokens, glossary: content.GLOSSARY, jump, revealed, flashId, onShowMe, showMeAvailable };
   const { intro, next } = content.PAGE;
 
   const pickResult = (i: number) => {
@@ -207,7 +214,11 @@ export const HelpView: React.FC<HelpViewProps> = ({ tokens, content, onClose, ju
                       display: 'flex', flexDirection: 'column', gap: '4px', transition: TRANSITION,
                       '&:hover': { borderColor: BRAND.ACCENT, background: tokens.selBg },
                     }}>
-                      {e.ico && <Box sx={{ fontSize: 22, lineHeight: 1 }}>{e.ico}</Box>}
+                      {e.icon && (
+                        <Box sx={{ width: 44, height: 44, mb: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: tokens.selBg, color: BRAND.ACCENT }}>
+                          <HelpIcon name={e.icon} size={28} accent={BRAND.ACCENT} />
+                        </Box>
+                      )}
                       <Box sx={{ fontSize: 14, fontWeight: 600 }}>{e.label}</Box>
                       {e.sub && <Box sx={{ fontSize: 12.5, color: tokens.fg3 }}>{e.sub}</Box>}
                     </Box>

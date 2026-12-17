@@ -15,10 +15,10 @@ export const helpEn: HelpContent = {
         { text: 'Notes are stored **only in this browser** – use “Copy all” to keep them for good.' },
       ],
       entries: [
-        { ico: '👋', label: 'I’m new here', sub: 'Getting started in four steps', to: 'erste-schritte' },
-        { ico: '🎬', label: 'I want to present', sub: 'From document to slides', to: 'praesentieren' },
-        { ico: '🖍️', label: 'I want to take notes', sub: 'Highlight and comment', to: 'notizen' },
-        { ico: '🛠️', label: 'Something doesn’t work', sub: 'Troubleshooter', to: 'probleme' },
+        { icon: 'start', label: 'I’m new here', sub: 'Getting started in four steps', to: 'erste-schritte' },
+        { icon: 'present', label: 'I want to present', sub: 'From document to slides', to: 'praesentieren' },
+        { icon: 'notes', label: 'I want to take notes', sub: 'Highlight and comment', to: 'notizen' },
+        { icon: 'trouble', label: 'Something doesn’t work', sub: 'Troubleshooter', to: 'probleme' },
       ],
     },
     next: {
@@ -39,6 +39,7 @@ export const helpEn: HelpContent = {
       steps: [
         {
           id: 's-ordner',
+          show: { target: 'folder-picker', text: 'Open a folder or single files here – a click opens the menu.' },
           title: 'Open a folder',
           text: 'Click the folder box at the top of the sidebar, then **“Open folder…”** – or press `Ctrl/⌘ + O`. Open single files with **“Open files…”** or drop them onto the window.',
           result: 'The browser asks for access to the folder. Then the file tree appears under **FILES**.',
@@ -46,6 +47,7 @@ export const helpEn: HelpContent = {
         },
         {
           id: 's-dokument',
+          show: { target: 'files', text: 'The file tree of the opened folder. Click a file to open it; right-click for more actions.' },
           title: 'Choose a document',
           text: 'Click a Markdown file in the tree. The **filter field** finds files by name. Right-click a file to copy its name or path, or to show **File info**.',
           result: 'The document in the **Read** view, with diagrams and images. Its headings are listed under **OUTLINE**.',
@@ -53,6 +55,7 @@ export const helpEn: HelpContent = {
         },
         {
           id: 's-navigieren',
+          show: { target: 'view-mode', text: 'Switch between **Read**, **Source** and **Prepare slides** here.' },
           title: 'Navigate the document',
           text: 'Click a heading in the {Outline} to jump there. The toolbar adjusts zoom and text width and switches the view:',
           list: [
@@ -64,6 +67,7 @@ export const helpEn: HelpContent = {
         },
         {
           id: 's-suche',
+          show: { target: 'search', text: 'Type at least two characters here to search all files of the folder.' },
           title: 'Search all files',
           text: 'Expand **SEARCH** in the sidebar or press `Ctrl/⌘ + Shift + F`, and type at least two characters. Click a hit to open the file at that spot.',
           result: 'The match is highlighted in orange for a few seconds.',
@@ -79,14 +83,16 @@ export const helpEn: HelpContent = {
       steps: [
         {
           id: 's-abschnitte',
+          show: { target: 'view-mode', text: 'Choose **Prepare slides** here to pick sections.' },
           title: 'Choose sections (optional)',
-          text: 'Switch to the **Prepare slides** view. Skip sections you don’t want to show, or start from a specific section with ▶.',
+          text: 'Switch to the **Prepare slides** view. Skip sections you don’t want to show, or start from a specific section with [icon:play].',
           result: 'The toolbar shows how many sections will be presented.',
         },
         {
           id: 's-starten',
+          show: { target: 'present', text: 'A click starts the presentation from the beginning. The arrow next to it offers more starting points.' },
           title: 'Start the presentation',
-          text: 'Click **Present**. The arrow next to it offers **“From the beginning”** or **“From current section”**. ▶ next to a heading in the outline also starts there.',
+          text: 'Click **Present**. The arrow next to it offers **“From the beginning”** or **“From current section”**. [icon:play] next to a heading in the outline also starts there.',
           result: 'The slides in full screen, if the browser allows it.',
         },
         {
@@ -117,6 +123,7 @@ export const helpEn: HelpContent = {
       steps: [
         {
           id: 's-markieren',
+          show: { target: 'document', text: 'Hold **Shift** and drag across some text here.' },
           title: 'Highlight text',
           text: 'In the **Read** view, hold **Shift** and drag across the text. Without Shift it stays a normal selection for copying.',
           result: 'The text has a yellow background.',
@@ -130,11 +137,13 @@ export const helpEn: HelpContent = {
         },
         {
           id: 's-ueberblick',
+          show: { target: 'notes-button', text: 'Opens the notes panel with all highlights of this document.' },
           title: 'See all notes',
           text: 'The **Notes** button in the toolbar opens the notes panel on the right: a {Document note} and all highlights, grouped by heading. In the sidebar, **NOTES** lists the notes of every document in the folder – click one to jump there.',
         },
         {
           id: 's-sichern',
+          show: { target: 'notes-button', text: 'Open the notes panel – **“Copy all”** is at the top.' },
           title: 'Keep your notes',
           text: 'Click **“Copy all”** in the notes panel.',
           result: 'Document note, highlights and notes as Markdown on the clipboard – ready for a file, a wiki or a ticket.',
@@ -152,6 +161,7 @@ export const helpEn: HelpContent = {
       items: [
         {
           id: 'p-bilder',
+          show: { target: 'files', text: 'Right-click the file → **File info…** shows the status of every image.' },
           cat: 'Display',
           symptom: 'An image is not shown',
           sub: 'An empty frame or only the alt text appears',
@@ -164,6 +174,7 @@ export const helpEn: HelpContent = {
         },
         {
           id: 'p-aenderungen',
+          show: { target: 'reload', text: 'Re-reads the file from disk (Chrome and Edge).' },
           cat: 'Display',
           symptom: 'Changes to a file don’t show up',
           sub: 'You saved the file in your editor but still see the old version',
@@ -176,6 +187,7 @@ export const helpEn: HelpContent = {
         },
         {
           id: 'p-plantuml',
+          show: { target: 'settings', text: 'Under **Diagrams** you can enter your own PlantUML server.' },
           cat: 'Diagrams',
           symptom: 'A PlantUML diagram doesn’t appear',
           sub: 'The source or an error message shows instead of the diagram',
@@ -248,6 +260,7 @@ export const helpEn: HelpContent = {
         },
         {
           id: 'p-kuerzel',
+          show: { target: 'settings', text: 'Under **Keyboard** you turn the shortcuts on or off.' },
           cat: 'Usage',
           symptom: 'Keyboard shortcuts don’t respond',
           cause: 'The cursor is in an input field, or shortcuts are turned off.',
@@ -284,25 +297,30 @@ export const helpEn: HelpContent = {
       },
       results: {
         'r-pdf': {
+          show: { target: 'pdf', text: 'Exports the open document as PDF.' },
           title: 'Export as PDF',
           text: 'Click **PDF** in the toolbar or press `Ctrl/⌘ + P`. Diagrams are exported too.',
         },
         'r-alles': {
+          show: { target: 'present', text: 'A click starts the presentation from the beginning.' },
           title: 'Present from the beginning',
           text: 'Click **Present**. Press `P` for a laser pointer during screen sharing.',
           go: { label: 'Presenting guide', to: 'praesentieren' },
         },
         'r-auswahl': {
+          show: { target: 'view-mode', text: 'Choose **Prepare slides** here.' },
           title: 'Choose sections and present',
-          text: 'In the **Prepare slides** view, skip what you don’t want to show and start from a section with ▶.',
+          text: 'In the **Prepare slides** view, skip what you don’t want to show and start from a section with [icon:play].',
           go: { label: 'Presenting guide', to: 's-abschnitte' },
         },
         'r-notizen': {
+          show: { target: 'notes-button', text: 'Open the notes panel – **“Copy all”** is at the top.' },
           title: 'Copy your notes',
           text: 'Click **“Copy all”** in the notes panel – you get the document note, highlights and notes as Markdown to paste.',
           go: { label: 'Notes guide', to: 's-sichern' },
         },
         'r-pfad': {
+          show: { target: 'files', text: 'Right-click a file for **“Copy file name”** and **“Copy relative path”**.' },
           title: 'Copy name or path',
           text: 'Right-click the file in the tree → **“Copy file name”** or **“Copy relative path”**.',
         },
@@ -405,7 +423,7 @@ export const helpEn: HelpContent = {
       def: 'Text with a yellow background that you create with Shift + drag. A highlight can carry a note and is stored only in this browser.',
     },
     Outline: {
-      def: 'The list of headings of the open document in the sidebar. Click to jump there; ▶ presents from there.',
+      def: 'The list of headings of the open document in the sidebar. Click to jump there; [icon:play] presents from there.',
     },
     'Page properties': {
       def: 'The collapsible box above a document with its frontmatter: tags as chips, dates, paths and links.',

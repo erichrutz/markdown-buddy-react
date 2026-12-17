@@ -354,6 +354,12 @@ export const translations = {
       emptyStateLink: 'Wie fange ich an?',
       footer: '{{product}} {{version}} · läuft vollständig in Ihrem Browser',
       noTroubleMatch: 'Kein passendes Problem gefunden.',
+      showMe: 'Zeig’s mir',
+      showMeNeedsFile: 'Erst ein Dokument öffnen',
+      showMeNeedsFolder: 'Erst einen Ordner öffnen',
+      showMeMissing: 'Dieses Element ist gerade nicht zu sehen.',
+      backToHelp: 'Zurück zur Hilfe',
+      gotIt: 'Verstanden',
     },
     settings: {
       title: 'Einstellungen'
@@ -714,6 +720,12 @@ export const translations = {
       emptyStateLink: 'How do I get started?',
       footer: '{{product}} {{version}} · runs entirely in your browser',
       noTroubleMatch: 'No matching problem found.',
+      showMe: 'Show me',
+      showMeNeedsFile: 'Open a document first',
+      showMeNeedsFolder: 'Open a folder first',
+      showMeMissing: 'This element is not visible right now.',
+      backToHelp: 'Back to help',
+      gotIt: 'Got it',
     },
     settings: {
       title: 'Settings'

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseRichText, plainText, buildTargetIndex, collectLinks, collectTexts, referencedTerms, searchHelp } from '../helpModel';
+import { parseRichText, plainText, buildTargetIndex, collectLinks, collectTexts, collectShowMes, referencedTerms, searchHelp } from '../helpModel';
+import { isCoachTarget, coachTargetAvailable } from '../coachTargets';
 import { helpDe } from '../content.de';
 import { helpEn } from '../content.en';
 import { getHelpContent, termId } from '..';
@@ -23,6 +24,16 @@ describe('parseRichText', () => {
     expect(parseRichText('**see {Outline}**')).toEqual([
       { kind: 'bold', children: [{ kind: 'text', text: 'see ' }, { kind: 'term', term: 'Outline', label: 'Outline' }] },
     ]);
+  });
+
+  it('parses inline icons and keeps unknown ones as text', () => {
+    expect(parseRichText('start [icon:play] here')).toEqual([
+      { kind: 'text', text: 'start ' },
+      { kind: 'icon', name: 'play' },
+      { kind: 'text', text: ' here' },
+    ]);
+    expect(parseRichText('[icon:nope]')).toEqual([{ kind: 'text', text: '[icon:nope]' }]);
+    expect(plainText('a [icon:play] b')).toBe('a  b');
   });
 
   it('leaves plain text untouched', () => {
@@ -61,6 +72,17 @@ describe.each([['de', helpDe], ['en', helpEn]])('help content (%s)', (_lang, con
     expect(missing).toEqual([]);
   });
 
+  it('points "show me" only at known UI elements', () => {
+    const shows = collectShowMes(content);
+    expect(shows.length).toBeGreaterThan(0);
+    expect(shows.filter(m => !isCoachTarget(m.show.target))).toEqual([]);
+  });
+
+  it('uses no emoji (icons are SVG)', () => {
+    const json = JSON.stringify(content);
+    expect(json.match(/\p{Extended_Pictographic}/gu) ?? []).toEqual([]);
+  });
+
   it('has decision trees whose options all lead somewhere', () => {
     for (const s of content.SECTIONS) {
       if (s.type !== 'decision') continue;
@@ -80,6 +102,11 @@ describe('DE and EN content', () => {
     expect(shape(helpEn)).toEqual(shape(helpDe));
     expect([...buildTargetIndex(helpEn).keys()].filter(k => !k.startsWith('term-')))
       .toEqual([...buildTargetIndex(helpDe).keys()].filter(k => !k.startsWith('term-')));
+  });
+
+  it('offers "show me" at the same places', () => {
+    const where = (c: typeof helpDe) => collectShowMes(c).map(m => m.show.target);
+    expect(where(helpEn)).toEqual(where(helpDe));
   });
 
   it('picks the content by language', () => {
@@ -112,5 +139,16 @@ describe('searchHelp', () => {
 
   it('matches regardless of accents and case', () => {
     expect(searchHelp(helpDe, 'TASTENKURZEL').length).toBeGreaterThan(0);
+  });
+});
+
+describe('coachTargetAvailable', () => {
+  it('knows which elements need a folder or a document', () => {
+    const none = { hasFolder: false, hasFile: false };
+    expect(coachTargetAvailable('folder-picker', none)).toBe(true);
+    expect(coachTargetAvailable('search', none)).toBe(false);
+    expect(coachTargetAvailable('search', { hasFolder: true, hasFile: false })).toBe(true);
+    expect(coachTargetAvailable('present', { hasFolder: true, hasFile: false })).toBe(false);
+    expect(coachTargetAvailable('present', { hasFolder: true, hasFile: true })).toBe(true);
   });
 });

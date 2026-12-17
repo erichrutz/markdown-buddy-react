@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
+import { ArrowForward } from '@mui/icons-material';
 import DOMPurify from 'dompurify';
 import { setFrontmatterOpen } from '../utils/frontmatterProperties';
 import { MarkdownFile } from '../types';
@@ -138,10 +139,12 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
         {onShowHelp && (
           <Box component="button" type="button" onClick={onShowHelp} sx={{
             mt: 2, border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
             font: 'inherit', fontSize: 15, fontWeight: 600, color: BRAND.ACCENT,
             '&:hover': { textDecoration: 'underline' },
           }}>
-            {t('help.emptyStateLink')} →
+            {t('help.emptyStateLink')}
+            <ArrowForward sx={{ fontSize: 18 }} />
           </Box>
         )}
       </Box>
@@ -150,6 +153,7 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
 
   return (
     <Box
+      data-help-target="document"
       onMouseDown={(e) => {
         // Shift starts a new highlight: drop any existing selection so the browser's
         // native Shift+click does not extend it to the new drag position.

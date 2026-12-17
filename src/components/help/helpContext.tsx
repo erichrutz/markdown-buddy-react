@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { Box, Tooltip } from '@mui/material';
 import { SurfaceTokens, BRAND } from '../../theme/designTokens';
-import { GlossaryEntry, termId } from '../../help/types';
+import { GlossaryEntry, ShowMe, termId } from '../../help/types';
+import { CoachTarget } from '../../help/coachTargets';
+import { HelpIcon } from './HelpIcons';
 import { parseRichText, plainText, RichToken } from '../../help/helpModel';
 
 export interface HelpCtx {
@@ -13,6 +15,10 @@ export interface HelpCtx {
   revealed: { id: string; seq: number } | null;
   /** Target that is briefly highlighted after a jump. */
   flashId: string | null;
+  /** "Zeig's mir": leave the help and point at an element of the app. */
+  onShowMe?: (show: ShowMe, returnTo: string) => void;
+  /** Whether an element is on screen once the help is closed. */
+  showMeAvailable: (target: CoachTarget) => boolean;
 }
 
 export const HelpContext = createContext<HelpCtx | null>(null);
@@ -61,6 +67,8 @@ const TokenView: React.FC<{ tok: RichToken }> = ({ tok }) => {
           border: `1px solid ${tokens.border}`, whiteSpace: 'nowrap',
         }}>{tok.text}</Box>
       );
+    case 'icon':
+      return <Box component="span" sx={{ color: BRAND.ACCENT, mx: '1px' }}><HelpIcon name={tok.name} size="1em" /></Box>;
     case 'term': {
       const entry = glossary[tok.term];
       if (!entry) return <>{tok.label}</>;

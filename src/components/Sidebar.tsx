@@ -402,6 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <Box sx={{ padding: '12px 12px 4px', position: 'relative' }}>
         <Box
           component="button" type="button"
+          data-help-target="folder-picker"
           onClick={(e: React.MouseEvent<HTMLButtonElement>) => setFolderMenuAnchor(e.currentTarget)}
           sx={{
             width: '100%', display: 'flex', alignItems: 'center', gap: '10px',
@@ -478,7 +479,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </Box>
       )}
       {showFilesSection && (
-        <Box sx={{
+        <Box data-help-target="search" sx={{
           flexShrink: 0, display: 'flex', flexDirection: 'column',
           maxHeight: searchSectionOpen ? '50%' : undefined,
           minHeight: 0, borderBottom: `1px solid ${tokens.border}`,
@@ -514,7 +515,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <Box ref={splitContainerRef} sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
 
           {/* --- FILES pane --- */}
-          <Box sx={{
+          <Box data-help-target="files" sx={{
             flex: showOutline ? `0 0 ${splitRatio * 100}%` : 1,
             minHeight: 60, display: 'flex', flexDirection: 'column', overflow: 'hidden',
           }}>
@@ -699,7 +700,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* --- OUTLINE pane --- */}
           {showOutline && (
-            <Box sx={{
+            <Box data-help-target={helpMode ? undefined : 'outline'} sx={{
               flex: 1, minHeight: 60, display: 'flex', flexDirection: 'column', overflow: 'hidden',
             }}>
               {/* OUTLINE section header */}
@@ -769,7 +770,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {showFilesSection && (() => {
         const noteCount = noteGroups.reduce((n, g) => n + g.marks.length + (g.scratchpad.trim() ? 1 : 0), 0);
         return (
-          <Box sx={{
+          <Box data-help-target="notes-section" sx={{
             flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0,
             maxHeight: notesSectionOpen ? '40%' : undefined,
             borderTop: `1px solid ${tokens.border}`,
@@ -809,12 +810,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick: onToggleTheme,
           },
           { icon: <HelpOutline sx={{ fontSize: 18 }} />, label: t('sidebar.help'), onClick: onShowHelp, title: t('help.open'), active: helpOpen },
-          { icon: <Settings sx={{ fontSize: 18 }} />, label: t('header.settings'), onClick: onShowSettings },
+          { icon: <Settings sx={{ fontSize: 18 }} />, label: t('header.settings'), onClick: onShowSettings, target: 'settings' },
           { icon: <InfoOutlined sx={{ fontSize: 18 }} />, label: t('header.about'), onClick: onShowAbout },
-        ].map((btn: { icon: React.ReactNode; label: string; onClick: () => void; title?: string; active?: boolean }, i) => (
+        ].map((btn: { icon: React.ReactNode; label: string; onClick: () => void; title?: string; active?: boolean; target?: string }, i) => (
           <Box
             key={i}
             component="button" type="button"
+            data-help-target={btn.target}
             title={btn.title}
             aria-pressed={btn.active}
             onClick={btn.onClick}
