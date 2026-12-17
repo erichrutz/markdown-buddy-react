@@ -42,6 +42,7 @@ MarkDown Buddy is the tool I wanted: point it at a folder, read comfortably, and
 - Highlight text with the marker by holding Shift while selecting; a plain selection still copies as usual
 - Attach a note to any highlight, plus one free-text note per document
 - Notes panel lists all highlights and notes grouped by heading; click one to jump to it
+- **Notes** section at the bottom of the sidebar lists the highlights and notes of all documents in the folder; click one to open the document at that spot
 - Saved in the browser per document and restored after reloading, even if the file was edited
 - **Copy all** puts everything on the clipboard as Markdown, so you can keep your notes permanently
 
