@@ -56,6 +56,7 @@ MarkDown Buddy is the tool I wanted: point it at a folder, read comfortably, and
 - Header and footer of the slides are configurable (see [Presentation config](#presentation-config))
 
 **Other**
+- Interactive help (button **Help** in the sidebar or `F1`): getting-started guides with steps to tick off, a troubleshooter, a “how do I share this?” decision helper, FAQ, shortcuts and a glossary, all searchable
 - PDF export with embedded diagrams
 - Opens the current file in VS Code
 - English and German interface
@@ -150,7 +151,8 @@ Highlights from the document view are shown on the slides as well (see [Highligh
 | `Ctrl/⌘ + Shift + K` | Collapse all folders |
 | `Ctrl/⌘ + Shift + F` | Search in all files |
 | `Ctrl/⌘ + +` / `-` / `0` | Zoom in / out / reset |
-| `?` | Show all shortcuts |
+| `F1` | Open the help |
+| `?` | Show all shortcuts (in the help) |
 
 ## Presentation config
 
@@ -222,6 +224,7 @@ npm run build          # type check and production build
 ```
 src/
 ├── components/   UI: file tree, viewer, document header, presentation mode, dialogs
+├── help/         help content (English and German) and its search and link model
 ├── hooks/        state and behavior: files, settings, session, shortcuts, text marker
 ├── services/     file system access, Markdown rendering, PlantUML, images, PDF export
 ├── utils/        section parsing, slide pagination, presentation config, text anchors

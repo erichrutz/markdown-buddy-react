@@ -4,7 +4,7 @@ import { Box, Typography } from '@mui/material';
 import DOMPurify from 'dompurify';
 import { setFrontmatterOpen } from '../utils/frontmatterProperties';
 import { MarkdownFile } from '../types';
-import { SurfaceTokens, DOC_WIDTH_MAX } from '../theme/designTokens';
+import { SurfaceTokens, DOC_WIDTH_MAX, BRAND } from '../theme/designTokens';
 import { LoadingIndicator } from './LoadingIndicator';
 import { OutlineEntry } from '../utils/sectionParser';
 import 'highlight.js/styles/github.css';
@@ -29,6 +29,8 @@ interface MarkdownViewerProps {
   onDocMouseUp?: (x: number, y: number, shiftKey: boolean) => void;
   /** Called with the content element once rendering (incl. diagrams) is complete. */
   onRendered?: (container: HTMLElement) => void;
+  /** Opens the help from the empty state. */
+  onShowHelp?: () => void;
 }
 
 export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
@@ -46,6 +48,7 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
   onPlantUMLProcess,
   onDocMouseUp,
   onRendered,
+  onShowHelp,
 }) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -132,6 +135,15 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
         <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.6 }}>
           {t('viewer.noFileHelp')}
         </Typography>
+        {onShowHelp && (
+          <Box component="button" type="button" onClick={onShowHelp} sx={{
+            mt: 2, border: 0, background: 'transparent', padding: 0, cursor: 'pointer',
+            font: 'inherit', fontSize: 15, fontWeight: 600, color: BRAND.ACCENT,
+            '&:hover': { textDecoration: 'underline' },
+          }}>
+            {t('help.emptyStateLink')} →
+          </Box>
+        )}
       </Box>
     );
   }

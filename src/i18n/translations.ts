@@ -135,7 +135,8 @@ export const translations = {
       presentHint: '▶ = ab hier präsentieren',
       dark: 'Dunkel',
       light: 'Hell',
-      shortcuts: 'Kürzel'
+      shortcuts: 'Kürzel',
+      help: 'Hilfe'
     },
     raw: {
       copy: 'Quelltext kopieren',
@@ -326,6 +327,34 @@ export const translations = {
       sectionOf: 'Abschnitt {{current}} von {{total}}',
       continuation: 'Fortsetzung'
     },
+    help: {
+      title: 'Hilfe',
+      outline: 'HILFE',
+      open: 'Hilfe (F1)',
+      close: 'Zurück zum Dokument',
+      searchPlaceholder: 'Hilfe durchsuchen…',
+      noResults: 'Nichts gefunden. Versuchen Sie ein anderes Wort.',
+      audience: 'Für',
+      time: 'Dauer',
+      next: 'Wie geht es weiter?',
+      progress: '{{done}} von {{total}} erledigt',
+      markDone: 'Erledigt',
+      markUndone: 'Als offen markieren',
+      result: 'Danach sehen Sie:',
+      trouble: 'Klappt nicht?',
+      restart: 'Von vorn',
+      cause: 'Ursache',
+      fix: 'Lösung',
+      note: 'Hinweis',
+      all: 'Alle',
+      back: 'Zurück',
+      startOver: 'Neu beginnen',
+      result_default: 'Ergebnis',
+      termHint: 'Zur Erklärung springen',
+      emptyStateLink: 'Wie fange ich an?',
+      footer: '{{product}} {{version}} · läuft vollständig in Ihrem Browser',
+      noTroubleMatch: 'Kein passendes Problem gefunden.',
+    },
     settings: {
       title: 'Einstellungen'
     }
@@ -466,7 +495,8 @@ export const translations = {
       presentHint: '▶ = present from here',
       dark: 'Dark',
       light: 'Light',
-      shortcuts: 'Shortcuts'
+      shortcuts: 'Shortcuts',
+      help: 'Help'
     },
     raw: {
       copy: 'Copy source',
@@ -656,6 +686,34 @@ export const translations = {
       controlsHint: 'Controls hide automatically. Press S or move the mouse to the left or top screen edge.',
       sectionOf: 'Section {{current}} of {{total}}',
       continuation: 'continued'
+    },
+    help: {
+      title: 'Help',
+      outline: 'HELP',
+      open: 'Help (F1)',
+      close: 'Back to the document',
+      searchPlaceholder: 'Search help…',
+      noResults: 'Nothing found. Try another word.',
+      audience: 'For',
+      time: 'Time',
+      next: 'What’s next?',
+      progress: '{{done}} of {{total}} done',
+      markDone: 'Done',
+      markUndone: 'Mark as open',
+      result: 'What you’ll see:',
+      trouble: 'Doesn’t work?',
+      restart: 'Start over',
+      cause: 'Cause',
+      fix: 'Fix',
+      note: 'Note',
+      all: 'All',
+      back: 'Back',
+      startOver: 'Start over',
+      result_default: 'Result',
+      termHint: 'Jump to the explanation',
+      emptyStateLink: 'How do I get started?',
+      footer: '{{product}} {{version}} · runs entirely in your browser',
+      noTroubleMatch: 'No matching problem found.',
     },
     settings: {
       title: 'Settings'

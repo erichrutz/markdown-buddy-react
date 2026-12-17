@@ -15,7 +15,8 @@ import { NotePopover } from './components/NotePopover';
 import { notesToMarkdown } from './services/notesStore';
 import { PresentationMode } from './components/PresentationMode';
 import { Pointer } from './components/Pointer';
-import { KeyboardShortcutsHelp } from './components/KeyboardShortcutsHelp';
+import { HelpView, HelpJumpRequest } from './components/help/HelpView';
+import { getHelpContent } from './help';
 import { PDFExportDialog } from './components/PDFExportDialog';
 import { SettingsDialog } from './components/SettingsDialog';
 import { AboutDialog } from './components/AboutDialog';
@@ -119,7 +120,9 @@ function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   // Dialog states
-  const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpJump, setHelpJump] = useState<HelpJumpRequest | null>(null);
+  const [helpActiveId, setHelpActiveId] = useState<string | null>(null);
   const [showPDFExport, setShowPDFExport] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -258,6 +261,7 @@ function App() {
 
   // Event handlers
   const handleFileSelect = useCallback((file: any) => {
+    setHelpOpen(false);
     loadFile(file);
     saveCurrentFile(file.path);
   }, [loadFile, saveCurrentFile]);
@@ -646,6 +650,30 @@ function App() {
     }
   }, [clearMarks, markCount, t]);
 
+  // --- Help ---
+  const helpContent = useMemo(() => getHelpContent(i18n.language), [i18n.language]);
+  const helpOutline = useMemo(
+    () => helpContent.SECTIONS.map(s => ({ id: s.id, label: s.nav ?? s.title })),
+    [helpContent],
+  );
+  const openHelp = useCallback((to?: string) => {
+    setHelpOpen(true);
+    setHelpJump(to ? { to, seq: Date.now() } : null);
+  }, []);
+  const closeHelp = useCallback(() => {
+    setHelpOpen(false);
+    setHelpJump(null);
+  }, []);
+
+  // Opening another document (search hit, note, link) leaves the help.
+  const helpFilePath = useRef(currentFile?.path);
+  useEffect(() => {
+    if (currentFile?.path !== helpFilePath.current) {
+      helpFilePath.current = currentFile?.path;
+      setHelpOpen(false);
+    }
+  }, [currentFile]);
+
   // Keyboard shortcuts
   const shortcuts = createDefaultShortcuts({
     toggleSidebar: () => {},
@@ -654,7 +682,8 @@ function App() {
     selectDirectory,
     openFiles: handleOpenFiles,
     collapseAll: handleCollapseAll,
-    showHelp: () => setShowShortcutsHelp(true),
+    showHelp: () => openHelp(),
+    showShortcuts: () => openHelp('kuerzel'),
     exportPDF: handleShowPDFExport,
     refresh: handleRefresh,
     showSettings: () => setShowSettings(true),
@@ -664,7 +693,7 @@ function App() {
     searchAll: openSearch,
   });
 
-  const { formatShortcut } = useKeyboardShortcuts({ shortcuts, enabled: !presenting && settings.keyboard.enableShortcuts });
+  useKeyboardShortcuts({ shortcuts, enabled: !presenting && settings.keyboard.enableShortcuts });
 
   // Set data-theme
   useEffect(() => {
@@ -742,7 +771,11 @@ function App() {
             onOutlineClick={handleOutlineClick}
             onPresentFromSection={startPresent}
             onToggleTheme={handleToggleTheme}
-            onShowShortcuts={() => setShowShortcutsHelp(true)}
+            onShowHelp={() => (helpOpen ? closeHelp() : openHelp())}
+            helpOpen={helpOpen}
+            helpOutline={helpOpen ? helpOutline : undefined}
+            activeHelpId={helpActiveId}
+            onHelpOutlineClick={(id) => setHelpJump({ to: id, seq: Date.now() })}
             onShowSettings={() => setShowSettings(true)}
             onShowAbout={() => setShowAbout(true)}
             filesSectionOpen={filesSectionOpen}
@@ -778,6 +811,15 @@ function App() {
           />
 
           {/* Main column */}
+          {helpOpen ? (
+            <HelpView
+              tokens={tokens}
+              content={helpContent}
+              onClose={closeHelp}
+              jumpRequest={helpJump}
+              onActiveSectionChange={setHelpActiveId}
+            />
+          ) : (
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             {/* Toolbar */}
             <Toolbar
@@ -829,6 +871,7 @@ function App() {
                 onPlantUMLProcess={handlePlantUMLProcess}
                 onDocMouseUp={handleDocMouseUp}
                 onRendered={handleDocRendered}
+                onShowHelp={() => openHelp('erste-schritte')}
               />
             ) : view === 'raw' ? (
               <RawViewer
@@ -861,6 +904,7 @@ function App() {
             )}
             </Box>
           </Box>
+          )}
 
           <NotePopover
             tokens={tokens}
@@ -903,13 +947,6 @@ function App() {
           {!presenting && <Pointer active={docPointer} zIndex={40} />}
 
           {/* Dialogs */}
-          <KeyboardShortcutsHelp
-            open={showShortcutsHelp}
-            onClose={() => setShowShortcutsHelp(false)}
-            shortcuts={shortcuts}
-            formatShortcut={formatShortcut}
-          />
-
           <PDFExportDialog
             open={showPDFExport}
             onClose={() => setShowPDFExport(false)}
