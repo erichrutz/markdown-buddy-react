@@ -206,6 +206,22 @@ export const translations = {
       close: 'Schließen',
       readError: 'Die Datei konnte nicht gelesen werden.'
     },
+    fullTextSearch: {
+      title: 'SUCHE',
+      placeholder: 'In allen Dateien suchen…',
+      clear: 'Suche leeren',
+      rebuild: 'Dateien neu einlesen',
+      indexing: 'Dateien werden eingelesen… {{done}} von {{total}}',
+      minChars: 'Mindestens {{count}} Zeichen eingeben',
+      noResults: 'Keine Treffer',
+      hits_one: '1 Treffer',
+      hits_other: '{{count}} Treffer',
+      inFiles_one: 'in 1 Datei',
+      inFiles_other: 'in {{count}} Dateien',
+      more_one: '1 weiterer Treffer',
+      more_other: '{{count}} weitere Treffer',
+      truncated: 'Es werden nur die ersten 1.000 Treffer angezeigt. Bitte die Suche genauer fassen.'
+    },
     frontmatter: {
       title: 'Seiteneigenschaften'
     },
@@ -516,6 +532,22 @@ export const translations = {
       no: 'no',
       close: 'Close',
       readError: 'The file could not be read.'
+    },
+    fullTextSearch: {
+      title: 'SEARCH',
+      placeholder: 'Search in all files…',
+      clear: 'Clear search',
+      rebuild: 'Re-read files',
+      indexing: 'Reading files… {{done}} of {{total}}',
+      minChars: 'Type at least {{count}} characters',
+      noResults: 'No results',
+      hits_one: '1 result',
+      hits_other: '{{count}} results',
+      inFiles_one: 'in 1 file',
+      inFiles_other: 'in {{count}} files',
+      more_one: '1 more result',
+      more_other: '{{count}} more results',
+      truncated: 'Only the first 1,000 results are shown. Please refine your search.'
     },
     frontmatter: {
       title: 'Page properties'

@@ -34,6 +34,9 @@ import { PDFExportOptions } from './services/pdfExportService';
 import { MarkdownService } from './services/markdownService';
 import { FileSystemService } from './services/fileSystemService';
 import { ViewMode } from './components/Toolbar';
+import { useFullTextSearch } from './hooks/useFullTextSearch';
+import { SearchHitTarget } from './components/SearchPanel';
+import { locateHit } from './utils/fullTextSearch';
 import './i18n/i18n';
 import './styles/markdown.css';
 
@@ -134,6 +137,9 @@ function App() {
   const [sidebarWidth, setSidebarWidth] = useState(300);
   const [filesSectionOpen, setFilesSectionOpen] = useState(true);
   const [outlineSectionOpen, setOutlineSectionOpen] = useState(true);
+  const [searchSectionOpen, setSearchSectionOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocusSignal, setSearchFocusSignal] = useState(0);
   const [activeOutlineId, setActiveOutlineId] = useState<string | null>(null);
   const [sortDescending, setSortDescending] = useState(false);
   const sidebarDragging = useRef(false);
@@ -252,6 +258,77 @@ function App() {
     loadFile(file);
     saveCurrentFile(file.path);
   }, [loadFile, saveCurrentFile]);
+
+  // --- Full-text search ---
+  const fullTextSearch = useFullTextSearch(combinedAllFiles);
+  const { ensureIndex: ensureSearchIndex, updateDocument: updateSearchDocument } = fullTextSearch;
+  const pendingSearchJump = useRef<SearchHitTarget | null>(null);
+  const searchHighlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (searchSectionOpen) ensureSearchIndex();
+  }, [searchSectionOpen, ensureSearchIndex]);
+
+  // Keep the index in step with the freshly loaded text of the open file.
+  useEffect(() => {
+    if (currentFile && markdownSource) updateSearchDocument(currentFile.path, markdownSource);
+  }, [currentFile, markdownSource, updateSearchDocument]);
+
+  const openSearch = useCallback(() => {
+    setSearchSectionOpen(true);
+    setSearchFocusSignal(n => n + 1);
+  }, []);
+
+  /** Scroll to and briefly highlight a search hit in the rendered document. */
+  const revealSearchHit = useCallback((container: HTMLElement, target: SearchHitTarget) => {
+    const range = locateHit(container, target.query, target.hit, target.total);
+    if (!range) return;
+    // Hits inside the collapsed page properties: expand them first.
+    let el: HTMLElement | null = range.startContainer.parentElement;
+    while (el && el !== container) {
+      if (el instanceof HTMLDetailsElement && !el.open) el.open = true;
+      el = el.parentElement;
+    }
+    range.startContainer.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    if (searchHighlightTimer.current) clearTimeout(searchHighlightTimer.current);
+    const highlights = typeof CSS !== 'undefined' ? (CSS as any).highlights : undefined;
+    if (highlights && typeof Highlight !== 'undefined') {
+      highlights.set('md-search-hit', new Highlight(range));
+      searchHighlightTimer.current = setTimeout(() => highlights.delete('md-search-hit'), 4000);
+    } else {
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  }, []);
+
+  const handleSearchHitClick = useCallback((target: SearchHitTarget) => {
+    const file = combinedAllFiles.find(f => f.path === target.path);
+    if (!file) return;
+    const container = document.querySelector<HTMLElement>('.markdown-content');
+    if (view === 'doc' && currentFile?.path === target.path && !markdownLoading && container) {
+      revealSearchHit(container, target);
+      return;
+    }
+    // Otherwise jump once the document has been (re)rendered.
+    pendingSearchJump.current = target;
+    setView('doc');
+    if (currentFile?.path !== target.path) handleFileSelect(file);
+  }, [combinedAllFiles, currentFile, markdownLoading, view, revealSearchHit, handleFileSelect]);
+
+  // After the document is rendered: re-anchor highlights, then perform a
+  // pending jump to a full-text search hit in this file.
+  const currentPathRef = useRef<string | null>(null);
+  currentPathRef.current = currentFile?.path ?? null;
+  const handleDocRendered = useCallback((container: HTMLElement | null) => {
+    reanchorDoc(container);
+    const target = pendingSearchJump.current;
+    if (container && target && target.path === currentPathRef.current) {
+      pendingSearchJump.current = null;
+      revealSearchHit(container, target);
+    }
+  }, [reanchorDoc, revealSearchHit]);
 
   const handleCollapseAll = useCallback(() => {
     saveExpandedFolders([]);
@@ -525,7 +602,8 @@ function App() {
     showSettings: () => setShowSettings(true),
     zoomIn,
     zoomOut,
-    zoomReset
+    zoomReset,
+    searchAll: openSearch,
   });
 
   const { formatShortcut } = useKeyboardShortcuts({ shortcuts, enabled: !presenting && settings.keyboard.enableShortcuts });
@@ -615,6 +693,15 @@ function App() {
             onToggleOutlineSection={() => setOutlineSectionOpen(o => !o)}
             sortDescending={sortDescending}
             onSortChange={setSortDescending}
+            searchSectionOpen={searchSectionOpen}
+            onToggleSearchSection={() => setSearchSectionOpen(o => !o)}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            searchDocuments={fullTextSearch.documents}
+            searchStatus={fullTextSearch.status}
+            searchFocusSignal={searchFocusSignal}
+            onRebuildSearchIndex={fullTextSearch.rebuild}
+            onSearchHitClick={handleSearchHitClick}
           />
 
           {/* Sidebar resize handle */}
@@ -679,7 +766,7 @@ function App() {
                 onMermaidProcess={handleMermaidProcess}
                 onPlantUMLProcess={handlePlantUMLProcess}
                 onDocMouseUp={handleDocMouseUp}
-                onRendered={reanchorDoc}
+                onRendered={handleDocRendered}
               />
             ) : view === 'raw' ? (
               <RawViewer

@@ -28,6 +28,7 @@ MarkDown Buddy is the tool I wanted: point it at a folder, read comfortably, and
 
 **Reading**
 - File tree for a whole folder, with search, and `node_modules`, `.git` and similar folders skipped automatically
+- Full-text search across all Markdown files of the folder in the sidebar; click a result to jump to the spot in the document
 - GitHub-flavored Markdown with syntax highlighting for 180+ languages
 - [Mermaid](https://mermaid.js.org/) and [PlantUML](https://plantuml.com/) diagrams
 - Local images, including relative paths across folders
@@ -146,6 +147,7 @@ Highlights from the document view are shown on the slides as well (see [Highligh
 | `Ctrl/⌘ + R` | Reload the current file |
 | `Ctrl/⌘ + P` | Export as PDF |
 | `Ctrl/⌘ + Shift + K` | Collapse all folders |
+| `Ctrl/⌘ + Shift + F` | Search in all files |
 | `Ctrl/⌘ + +` / `-` / `0` | Zoom in / out / reset |
 | `?` | Show all shortcuts |
 

@@ -51,6 +51,12 @@
   text-underline-offset: 3px;
 }
 
+/* Full-text search: the hit that was jumped to (cleared after a few seconds) */
+::highlight(md-search-hit) {
+  background: #f97316;
+  color: #ffffff;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #d1d5db; }

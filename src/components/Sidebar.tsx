@@ -20,6 +20,7 @@ import {
   LibraryBooks,
   Close,
   ContentCopy,
+  Refresh,
   InfoOutlined as FileInfoIcon,
 } from '@mui/icons-material';
 import { DirectoryNode, MarkdownFile } from '../types';
@@ -30,6 +31,9 @@ import { PRODUCT_NAME, isDBBrand } from '../theme/brand';
 import defaultLogo from '../img/logo.svg';
 import { relativeToFolder } from '../utils/filePathClipboard';
 import { FileInfoDialog } from './FileInfoDialog';
+import { SearchPanel, SearchHitTarget } from './SearchPanel';
+import { SearchDocument } from '../utils/fullTextSearch';
+import { IndexStatus } from '../hooks/useFullTextSearch';
 
 const appLogo = isDBBrand ? `${import.meta.env.BASE_URL}img/DB_logo_red_100px_rgb.svg` : defaultLogo;
 
@@ -75,6 +79,16 @@ interface SidebarProps {
   outlineSectionOpen: boolean;
   onToggleFilesSection: () => void;
   onToggleOutlineSection: () => void;
+  // Full-text search
+  searchSectionOpen: boolean;
+  onToggleSearchSection: () => void;
+  searchQuery: string;
+  onSearchQueryChange: (q: string) => void;
+  searchDocuments: SearchDocument[];
+  searchStatus: IndexStatus;
+  searchFocusSignal: number;
+  onRebuildSearchIndex: () => void;
+  onSearchHitClick: (target: SearchHitTarget) => void;
   // Sort
   sortDescending: boolean;
   onSortChange: (desc: boolean) => void;
@@ -143,6 +157,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleTheme, onShowShortcuts, onShowSettings, onShowAbout,
   filesSectionOpen, outlineSectionOpen, onToggleFilesSection, onToggleOutlineSection,
   sortDescending, onSortChange,
+  searchSectionOpen, onToggleSearchSection, searchQuery, onSearchQueryChange,
+  searchDocuments, searchStatus, searchFocusSignal, onRebuildSearchIndex, onSearchHitClick,
 }) => {
   const { t } = useTranslation();
   const [filter, setFilter] = useState('');
@@ -411,6 +427,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* ===== Main flex area: FILES + OUTLINE ===== */}
       {!showFilesSection && <Box sx={{ flex: 1 }} />}
+      {showFilesSection && (
+        <Box sx={{
+          flexShrink: 0, display: 'flex', flexDirection: 'column',
+          maxHeight: searchSectionOpen ? '50%' : undefined,
+          minHeight: 0, borderBottom: `1px solid ${tokens.border}`,
+        }}>
+          <SectionHeader
+            label={t('fullTextSearch.title')}
+            isOpen={searchSectionOpen}
+            onToggle={onToggleSearchSection}
+            rightContent={searchSectionOpen ? (
+              <IconBtn
+                icon={<Refresh sx={{ fontSize: 16 }} />}
+                title={t('fullTextSearch.rebuild')}
+                tokens={tokens}
+                onClick={onRebuildSearchIndex}
+              />
+            ) : undefined}
+          />
+          {searchSectionOpen && (
+            <SearchPanel
+              tokens={tokens}
+              query={searchQuery}
+              onQueryChange={onSearchQueryChange}
+              documents={searchDocuments}
+              status={searchStatus}
+              folderName={folderName}
+              focusSignal={searchFocusSignal}
+              onHitClick={onSearchHitClick}
+            />
+          )}
+        </Box>
+      )}
       {showFilesSection && (
         <Box ref={splitContainerRef} sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
 
