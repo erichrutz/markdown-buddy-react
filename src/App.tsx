@@ -16,7 +16,9 @@ import { notesToMarkdown } from './services/notesStore';
 import { PresentationMode } from './components/PresentationMode';
 import { Pointer } from './components/Pointer';
 import { HelpView, HelpJumpRequest } from './components/help/HelpView';
-import { getHelpContent } from './help';
+import { getHelpContent, ShowMe } from './help';
+import { CoachMark, CoachState } from './components/help/CoachMark';
+import { CoachTarget, coachTargetAvailable } from './help/coachTargets';
 import { PDFExportDialog } from './components/PDFExportDialog';
 import { SettingsDialog } from './components/SettingsDialog';
 import { AboutDialog } from './components/AboutDialog';
@@ -665,6 +667,29 @@ function App() {
     setHelpJump(null);
   }, []);
 
+  // "Zeig's mir": leave the help and point at an element of the app.
+  const [coach, setCoach] = useState<CoachState | null>(null);
+  const hasFolderOrFiles = !!folderName || openedEntries.length > 0;
+  const showMeAvailable = useCallback(
+    (target: CoachTarget) => coachTargetAvailable(target, { hasFolder: hasFolderOrFiles, hasFile: !!currentFile }),
+    [hasFolderOrFiles, currentFile],
+  );
+  const handleShowMe = useCallback((show: ShowMe, returnTo: string) => {
+    // Make sure the element is on screen once the help is gone.
+    if (show.target === 'files') setFilesSectionOpen(true);
+    if (show.target === 'search') setSearchSectionOpen(true);
+    if (show.target === 'outline') setOutlineSectionOpen(true);
+    if (show.target === 'notes-section') setNotesSectionOpen(true);
+    if (show.target === 'document') setView('doc');
+    closeHelp();
+    setCoach({ show, returnTo });
+  }, [closeHelp]);
+  const closeCoach = useCallback(() => setCoach(null), []);
+  const coachBackToHelp = useCallback((returnTo: string) => {
+    setCoach(null);
+    openHelp(returnTo);
+  }, [openHelp]);
+
   // Opening another document (search hit, note, link) leaves the help.
   const helpFilePath = useRef(currentFile?.path);
   useEffect(() => {
@@ -818,6 +843,8 @@ function App() {
               onClose={closeHelp}
               jumpRequest={helpJump}
               onActiveSectionChange={setHelpActiveId}
+              onShowMe={handleShowMe}
+              showMeAvailable={showMeAvailable}
             />
           ) : (
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -945,6 +972,15 @@ function App() {
           {/* Pointers */}
           {presenting && <Pointer active={presPointer} zIndex={60} />}
           {!presenting && <Pointer active={docPointer} zIndex={40} />}
+
+          <CoachMark
+            tokens={tokens}
+            isDark={isDark}
+            glossary={helpContent.GLOSSARY}
+            coach={coach}
+            onClose={closeCoach}
+            onBackToHelp={coachBackToHelp}
+          />
 
           {/* Dialogs */}
           <PDFExportDialog

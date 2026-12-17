@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
 import { Check, ExpandMore, Replay, ArrowBack, Search, ArrowForward } from '@mui/icons-material';
 import { BRAND } from '../../theme/designTokens';
-import { HelpSection, termId } from '../../help/types';
+import { HelpSection, ShowMe, termId } from '../../help/types';
+import { COACH_TARGETS } from '../../help/coachTargets';
+import { HelpIcon } from './HelpIcons';
 import { plainText } from '../../help/helpModel';
 import { RichText, useHelp, useReveal, helpDomId, flashSx } from './helpContext';
 
@@ -26,6 +28,36 @@ export const JumpLink: React.FC<{ to: string; children: React.ReactNode }> = ({ 
     }}>
       {children}
       <ArrowForward sx={{ fontSize: 14 }} />
+    </Box>
+  );
+};
+
+/** "Zeig's mir": closes the help and points at the element in the app. */
+export const ShowMeButton: React.FC<{ show?: ShowMe; returnTo: string }> = ({ show, returnTo }) => {
+  const { t } = useTranslation();
+  const { tokens, onShowMe, showMeAvailable } = useHelp();
+  if (!show || !onShowMe) return null;
+  const available = showMeAvailable(show.target);
+  const needs = COACH_TARGETS[show.target];
+  return (
+    <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+      <Box component="button" type="button" disabled={!available}
+        onClick={() => onShowMe(show, returnTo)}
+        sx={{
+          display: 'inline-flex', alignItems: 'center', gap: '6px', height: 30, padding: '0 12px',
+          border: `1px solid ${available ? BRAND.ACCENT : tokens.border}`, background: tokens.paper,
+          color: available ? BRAND.ACCENT : tokens.fg3, font: 'inherit', fontSize: 13, fontWeight: 600,
+          cursor: available ? 'pointer' : 'not-allowed', transition: TRANSITION,
+          '&:hover': available ? { background: tokens.selBg } : {},
+        }}
+      >
+        <HelpIcon name="pointer" size={18} accent={BRAND.ACCENT} />{t('help.showMe')}
+      </Box>
+      {!available && (
+        <Box component="span" sx={{ fontSize: 12, color: tokens.fg3 }}>
+          {needs === 'file' ? t('help.showMeNeedsFile') : t('help.showMeNeedsFolder')}
+        </Box>
+      )}
     </Box>
   );
 };
@@ -200,6 +232,7 @@ export const HowtoSection: React.FC<{ section: SectionOf<'howto'> }> = ({ sectio
                         <Check sx={{ fontSize: 16 }} />{t('help.markDone')}
                       </Box>
                     )}
+                    <ShowMeButton show={step.show} returnTo={step.id ?? section.id} />
                     {step.trouble && (
                       <Box sx={{ fontSize: 13, color: tokens.fg3, display: 'flex', alignItems: 'center', gap: '6px' }}>
                         {t('help.trouble')} <JumpLink to={step.trouble.to}>{step.trouble.label}</JumpLink>
@@ -285,6 +318,7 @@ export const TroubleshootSection: React.FC<{ section: SectionOf<'troubleshoot'> 
                 {it.steps.map((s, j) => <li key={j}><RichText text={s} /></li>)}
               </Box>
             )}
+            {it.show && <Box sx={{ mt: '12px' }}><ShowMeButton show={it.show} returnTo={it.id ?? section.id} /></Box>}
             {it.who && (
               <Box sx={{ mt: '10px', padding: '8px 12px', borderLeft: `3px solid ${tokens.border2}`, background: tokens.hover, color: tokens.fg1 }}>
                 <RichText text={it.who} />
@@ -322,7 +356,7 @@ export const DecisionSection: React.FC<{ section: SectionOf<'decision'> }> = ({ 
       {answers.length > 0 && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '6px', mb: '12px', fontSize: 12.5, color: tokens.fg3 }}>
           {answers.map((a, i) => (
-            <Box key={i} title={a.q} sx={{ padding: '2px 8px', background: tokens.hover, color: tokens.fg2 }}>✓ {a.a}</Box>
+            <Box key={i} title={a.q} sx={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', background: tokens.hover, color: tokens.fg2 }}><Check sx={{ fontSize: 14, color: BRAND.ACCENT }} />{a.a}</Box>
           ))}
         </Box>
       )}
@@ -359,7 +393,12 @@ export const DecisionSection: React.FC<{ section: SectionOf<'decision'> }> = ({ 
               {result.steps.map((s, j) => <li key={j}><RichText text={s} /></li>)}
             </Box>
           )}
-          {result.go && <Box sx={{ mt: '10px' }}><JumpLink to={result.go.to}>{result.go.label}</JumpLink></Box>}
+          {(result.go || result.show) && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '18px', flexWrap: 'wrap', mt: '10px' }}>
+              <ShowMeButton show={result.show} returnTo={section.id} />
+              {result.go && <JumpLink to={result.go.to}>{result.go.label}</JumpLink>}
+            </Box>
+          )}
         </Box>
       )}
 

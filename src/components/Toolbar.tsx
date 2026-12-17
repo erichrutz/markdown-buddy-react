@@ -133,6 +133,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       {hasCurrentFile && <>
         {/* === View mode dropdown === */}
         <Box component="button" type="button"
+          data-help-target="view-mode"
           onClick={e => setModeAnchor(e.currentTarget)}
           title={t('toolbar.viewMode')}
           aria-haspopup="menu"
@@ -263,7 +264,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           </Box>
 
           {/* Notes panel toggle */}
-          <Box component="button" type="button" onClick={onToggleNotes}
+          <Box component="button" type="button" onClick={onToggleNotes} data-help-target="notes-button"
             title={t('notes.toggleHint')}
             aria-pressed={notesOpen}
             sx={{
@@ -284,7 +285,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           </Box>
 
           {/* Reload */}
-          <Box component="button" type="button" onClick={hasCurrentFile ? onReload : undefined}
+          <Box component="button" type="button" onClick={hasCurrentFile ? onReload : undefined} data-help-target="reload"
             title={`${t('toolbar.reload')} (⌘R)`}
             sx={toolBtnSx(!hasCurrentFile)}
           >
@@ -293,7 +294,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           </Box>
 
           {/* PDF */}
-          <Box component="button" type="button" onClick={hasCurrentFile ? onExportPDF : undefined}
+          <Box component="button" type="button" onClick={hasCurrentFile ? onExportPDF : undefined} data-help-target="pdf"
             title={`${t('toolbar.pdf')} (⌘P)`}
             sx={toolBtnSx(!hasCurrentFile)}
           >
@@ -303,7 +304,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         </Box>
 
         {/* === Present split button === */}
-        <Box sx={{ display: 'flex', flexShrink: 0 }}>
+        <Box data-help-target="present" sx={{ display: 'flex', flexShrink: 0 }}>
           <Box component="button" type="button" onClick={onPresentFromStart}
             title={t('toolbar.presentFromBeginning')}
             sx={{

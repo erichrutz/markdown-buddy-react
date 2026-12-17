@@ -8,11 +8,23 @@
  * it can be revised without touching code.
  *
  * Text fields support `**bold**`, `` `code` ``, `{Term}` and `{Term|label}`
- * (links to the glossary).
+ * (links to the glossary), and `[icon:play]` for an inline SVG icon.
  */
+
+import type { CoachTarget } from './coachTargets';
 
 /** Jump target: a section id, or the id of a step, problem, question or term. */
 export type HelpTarget = string;
+
+/** Icons drawn as SVG in the help (no emoji). */
+export type HelpIconName = 'start' | 'present' | 'notes' | 'trouble' | 'play' | 'pointer';
+
+/** "Zeig's mir": highlight an element of the app and explain it in a bubble. */
+export interface ShowMe {
+  target: CoachTarget;
+  /** Bubble text; supports the same markup as other help texts. */
+  text: string;
+}
 
 export interface HelpIntroPoint {
   /** Short value shown large (e.g. "0 Bytes"); only with its meaning in `text`. */
@@ -21,7 +33,7 @@ export interface HelpIntroPoint {
 }
 
 export interface HelpEntry {
-  ico?: string;
+  icon?: HelpIconName;
   label: string;
   sub?: string;
   to: HelpTarget;
@@ -50,6 +62,7 @@ export interface HowtoStep {
   /** What readers see afterwards ("Danach sehen Sie: …"). */
   result?: string;
   trouble?: { label: string; to: HelpTarget };
+  show?: ShowMe;
 }
 
 export interface TroubleItem {
@@ -64,6 +77,7 @@ export interface TroubleItem {
   /** What to do if it does not help. */
   who?: string;
   keywords?: string[];
+  show?: ShowMe;
 }
 
 export interface DecisionNode {
@@ -77,6 +91,7 @@ export interface DecisionResult {
   text?: string;
   steps?: string[];
   go?: { label: string; to: HelpTarget };
+  show?: ShowMe;
 }
 
 export interface FaqItem {

@@ -15,10 +15,10 @@ export const helpDe: HelpContent = {
         { text: 'Notizen liegen **nur in diesem Browser** – mit „Alle kopieren“ sichern Sie sie dauerhaft.' },
       ],
       entries: [
-        { ico: '👋', label: 'Ich bin neu hier', sub: 'Erste Schritte in vier Schritten', to: 'erste-schritte' },
-        { ico: '🎬', label: 'Ich will präsentieren', sub: 'Vom Dokument zur Folie', to: 'praesentieren' },
-        { ico: '🖍️', label: 'Ich will mir Notizen machen', sub: 'Markieren und kommentieren', to: 'notizen' },
-        { ico: '🛠️', label: 'Etwas klappt nicht', sub: 'Problemlöser', to: 'probleme' },
+        { icon: 'start', label: 'Ich bin neu hier', sub: 'Erste Schritte in vier Schritten', to: 'erste-schritte' },
+        { icon: 'present', label: 'Ich will präsentieren', sub: 'Vom Dokument zur Folie', to: 'praesentieren' },
+        { icon: 'notes', label: 'Ich will mir Notizen machen', sub: 'Markieren und kommentieren', to: 'notizen' },
+        { icon: 'trouble', label: 'Etwas klappt nicht', sub: 'Problemlöser', to: 'probleme' },
       ],
     },
     next: {
@@ -39,6 +39,7 @@ export const helpDe: HelpContent = {
       steps: [
         {
           id: 's-ordner',
+          show: { target: 'folder-picker', text: 'Hier öffnen Sie einen Ordner oder einzelne Dateien – ein Klick öffnet das Menü.' },
           title: 'Ordner öffnen',
           text: 'Klicken Sie oben in der Seitenleiste auf den Ordner-Kasten und dann auf **„Ordner öffnen…“** – oder drücken Sie `Strg/⌘ + O`. Einzelne Dateien öffnen Sie mit **„Dateien öffnen…“** oder ziehen sie ins Fenster.',
           result: 'Der Browser fragt nach Zugriff auf den Ordner. Danach steht unter **DATEIEN** der Dateibaum.',
@@ -46,6 +47,7 @@ export const helpDe: HelpContent = {
         },
         {
           id: 's-dokument',
+          show: { target: 'files', text: 'Der Dateibaum des geöffneten Ordners. Ein Klick öffnet eine Datei, ein Rechtsklick zeigt weitere Aktionen.' },
           title: 'Dokument auswählen',
           text: 'Klicken Sie im Dateibaum auf eine Markdown-Datei. Über das Feld **„Dateien filtern…“** finden Sie Dateien nach ihrem Namen. Ein Rechtsklick auf eine Datei kopiert Name oder Pfad oder zeigt die **Datei-Info**.',
           result: 'Das Dokument in der Ansicht **Lesen**, mit Diagrammen und Bildern. Unter **GLIEDERUNG** stehen seine Überschriften.',
@@ -53,6 +55,7 @@ export const helpDe: HelpContent = {
         },
         {
           id: 's-navigieren',
+          show: { target: 'view-mode', text: 'Hier wechseln Sie zwischen **Lesen**, **Quelltext** und **Folien vorbereiten**.' },
           title: 'Im Dokument navigieren',
           text: 'Ein Klick auf eine Überschrift in der {Gliederung} springt dorthin. In der Werkzeugleiste passen Sie Zoom und Textbreite an und wechseln die Ansicht:',
           list: [
@@ -64,6 +67,7 @@ export const helpDe: HelpContent = {
         },
         {
           id: 's-suche',
+          show: { target: 'search', text: 'Tippen Sie hier mindestens zwei Zeichen, um alle Dateien des Ordners zu durchsuchen.' },
           title: 'Alle Dateien durchsuchen',
           text: 'Klappen Sie in der Seitenleiste **SUCHE** auf oder drücken Sie `Strg/⌘ + Shift + F`, und tippen Sie mindestens zwei Zeichen. Ein Klick auf einen Treffer öffnet die Datei an dieser Stelle.',
           result: 'Die Fundstelle ist für einige Sekunden orange hervorgehoben.',
@@ -79,14 +83,16 @@ export const helpDe: HelpContent = {
       steps: [
         {
           id: 's-abschnitte',
+          show: { target: 'view-mode', text: 'Wählen Sie hier **Folien vorbereiten**, um Abschnitte auszuwählen.' },
           title: 'Abschnitte auswählen (optional)',
-          text: 'Wechseln Sie in die Ansicht **Folien vorbereiten**. Dort überspringen Sie Abschnitte, die Sie nicht zeigen wollen, oder starten mit ▶ ab einem bestimmten Abschnitt.',
+          text: 'Wechseln Sie in die Ansicht **Folien vorbereiten**. Dort überspringen Sie Abschnitte, die Sie nicht zeigen wollen, oder starten mit [icon:play] ab einem bestimmten Abschnitt.',
           result: 'Oben in der Werkzeugleiste steht, wie viele Abschnitte gezeigt werden.',
         },
         {
           id: 's-starten',
+          show: { target: 'present', text: 'Ein Klick startet die Präsentation vom Anfang. Der Pfeil rechts daneben bietet weitere Startpunkte.' },
           title: 'Präsentation starten',
-          text: 'Klicken Sie auf **Präsentieren**. Über den Pfeil daneben wählen Sie **„Vom Anfang“** oder **„Ab aktuellem Abschnitt“**. Auch ▶ neben einer Überschrift in der Gliederung startet dort.',
+          text: 'Klicken Sie auf **Präsentieren**. Über den Pfeil daneben wählen Sie **„Vom Anfang“** oder **„Ab aktuellem Abschnitt“**. Auch [icon:play] neben einer Überschrift in der Gliederung startet dort.',
           result: 'Die Folien im Vollbild, sofern der Browser es erlaubt.',
         },
         {
@@ -117,6 +123,7 @@ export const helpDe: HelpContent = {
       steps: [
         {
           id: 's-markieren',
+          show: { target: 'document', text: 'Halten Sie **Shift** gedrückt und ziehen Sie hier über einen Text.' },
           title: 'Text markieren',
           text: 'Halten Sie in der Ansicht **Lesen** die **Shift-Taste** gedrückt und ziehen Sie über den Text. Ohne Shift bleibt es eine normale Auswahl zum Kopieren.',
           result: 'Der Text ist gelb hinterlegt.',
@@ -130,11 +137,13 @@ export const helpDe: HelpContent = {
         },
         {
           id: 's-ueberblick',
+          show: { target: 'notes-button', text: 'Öffnet das Notizen-Panel mit allen Markierungen dieses Dokuments.' },
           title: 'Alle Notizen im Blick',
           text: 'Der Knopf **Notizen** in der Werkzeugleiste öffnet rechts das Notizen-Panel: eine {Dokumentnotiz} und alle Markierungen, nach Überschrift gruppiert. In der Seitenleiste zeigt **NOTIZEN** die Notizen aller Dokumente im Ordner – ein Klick springt an die Stelle.',
         },
         {
           id: 's-sichern',
+          show: { target: 'notes-button', text: 'Öffnen Sie das Notizen-Panel – oben finden Sie **„Alle kopieren“**.' },
           title: 'Notizen sichern',
           text: 'Klicken Sie im Notizen-Panel auf **„Alle kopieren“**.',
           result: 'Dokumentnotiz, Markierungen und Notizen als Markdown in der Zwischenablage – bereit für eine Datei, ein Wiki oder ein Ticket.',
@@ -152,6 +161,7 @@ export const helpDe: HelpContent = {
       items: [
         {
           id: 'p-bilder',
+          show: { target: 'files', text: 'Rechtsklick auf die Datei → **Datei-Info…** zeigt den Status aller Bilder.' },
           cat: 'Anzeige',
           symptom: 'Ein Bild wird nicht angezeigt',
           sub: 'Statt des Bildes erscheint ein leerer Rahmen oder nur der Alternativtext',
@@ -164,6 +174,7 @@ export const helpDe: HelpContent = {
         },
         {
           id: 'p-aenderungen',
+          show: { target: 'reload', text: 'Liest die Datei neu von der Festplatte (Chrome und Edge).' },
           cat: 'Anzeige',
           symptom: 'Änderungen an einer Datei erscheinen nicht',
           sub: 'Sie haben die Datei im Editor gespeichert, sehen aber den alten Stand',
@@ -176,6 +187,7 @@ export const helpDe: HelpContent = {
         },
         {
           id: 'p-plantuml',
+          show: { target: 'settings', text: 'Unter **Diagrams** tragen Sie einen eigenen PlantUML-Server ein.' },
           cat: 'Diagramme',
           symptom: 'Ein PlantUML-Diagramm erscheint nicht',
           sub: 'Statt des Diagramms steht der Quelltext oder eine Fehlermeldung',
@@ -248,6 +260,7 @@ export const helpDe: HelpContent = {
         },
         {
           id: 'p-kuerzel',
+          show: { target: 'settings', text: 'Unter **Keyboard** schalten Sie die Tastenkürzel ein oder aus.' },
           cat: 'Bedienung',
           symptom: 'Tastenkürzel reagieren nicht',
           cause: 'Der Cursor steht in einem Eingabefeld, oder die Kürzel sind ausgeschaltet.',
@@ -284,25 +297,30 @@ export const helpDe: HelpContent = {
       },
       results: {
         'r-pdf': {
+          show: { target: 'pdf', text: 'Exportiert das geöffnete Dokument als PDF.' },
           title: 'Als PDF exportieren',
           text: 'Klicken Sie in der Werkzeugleiste auf **PDF** oder drücken Sie `Strg/⌘ + P`. Diagramme werden mit exportiert.',
         },
         'r-alles': {
+          show: { target: 'present', text: 'Ein Klick startet die Präsentation vom Anfang.' },
           title: 'Vom Anfang präsentieren',
           text: 'Klicken Sie auf **Präsentieren**. Mit `P` haben Sie einen Laserpointer für die Bildschirmfreigabe.',
           go: { label: 'Anleitung Präsentieren', to: 'praesentieren' },
         },
         'r-auswahl': {
+          show: { target: 'view-mode', text: 'Wählen Sie hier **Folien vorbereiten**.' },
           title: 'Abschnitte auswählen und präsentieren',
-          text: 'In der Ansicht **Folien vorbereiten** überspringen Sie, was Sie nicht zeigen wollen, und starten mit ▶ ab einem Abschnitt.',
+          text: 'In der Ansicht **Folien vorbereiten** überspringen Sie, was Sie nicht zeigen wollen, und starten mit [icon:play] ab einem Abschnitt.',
           go: { label: 'Anleitung Präsentieren', to: 's-abschnitte' },
         },
         'r-notizen': {
+          show: { target: 'notes-button', text: 'Öffnen Sie das Notizen-Panel – oben finden Sie **„Alle kopieren“**.' },
           title: 'Notizen kopieren',
           text: 'Im Notizen-Panel auf **„Alle kopieren“** klicken – Sie erhalten Dokumentnotiz, Markierungen und Notizen als Markdown zum Einfügen.',
           go: { label: 'Anleitung Notizen', to: 's-sichern' },
         },
         'r-pfad': {
+          show: { target: 'files', text: 'Rechtsklick auf eine Datei zeigt **„Dateinamen kopieren“** und **„Relativen Pfad kopieren“**.' },
           title: 'Name oder Pfad kopieren',
           text: 'Rechtsklick auf die Datei im Dateibaum → **„Dateinamen kopieren“** oder **„Relativen Pfad kopieren“**.',
         },
@@ -405,7 +423,7 @@ export const helpDe: HelpContent = {
       def: 'Metadaten zwischen zwei Zeilen `---` ganz oben in der Datei, z. B. Titel, Tags oder Datum. Markdown Buddy zeigt sie als Seiteneigenschaften.',
     },
     Gliederung: {
-      def: 'Die Liste der Überschriften des geöffneten Dokuments in der Seitenleiste. Ein Klick springt hin, ▶ präsentiert ab dort.',
+      def: 'Die Liste der Überschriften des geöffneten Dokuments in der Seitenleiste. Ein Klick springt hin, [icon:play] präsentiert ab dort.',
     },
     Markierung: {
       def: 'Gelb hervorgehobener Text, den Sie mit Shift + Ziehen anlegen. Eine Markierung kann eine Notiz tragen und wird nur in diesem Browser gespeichert.',
