@@ -122,6 +122,7 @@ export const createDefaultShortcuts = (actions: {
   zoomIn?: () => void;
   zoomOut?: () => void;
   zoomReset?: () => void;
+  searchAll?: () => void;
 }): KeyboardShortcut[] => {
   const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
   const shortcuts: KeyboardShortcut[] = [];
@@ -209,6 +210,10 @@ export const createDefaultShortcuts = (actions: {
 
 
   const mod = isMac ? 'metaKey' : 'ctrlKey';
+
+  if (actions.searchAll) {
+    shortcuts.push({ key: 'f', [mod]: true, shiftKey: true, action: actions.searchAll, description: 'Search in all files', category: 'navigation' });
+  }
 
   if (actions.zoomIn) {
     // '+' is shifted on US layouts and unshifted on German ones; '=' covers Cmd/Ctrl+= on US.
