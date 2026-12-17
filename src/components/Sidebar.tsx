@@ -14,7 +14,7 @@ import {
   PlayArrow,
   DarkMode,
   LightMode,
-  Keyboard,
+  HelpOutline,
   Settings,
   InfoOutlined,
   LibraryBooks,
@@ -72,7 +72,12 @@ interface SidebarProps {
   onPresentFromSection: (sectionIndex: number) => void;
   // Utility
   onToggleTheme: () => void;
-  onShowShortcuts: () => void;
+  onShowHelp: () => void;
+  // Help: while it is open the outline lists its sections
+  helpOpen?: boolean;
+  helpOutline?: Array<{ id: string; label: string }>;
+  activeHelpId?: string | null;
+  onHelpOutlineClick?: (id: string) => void;
   onShowSettings: () => void;
   onShowAbout: () => void;
   // Section open states
@@ -160,7 +165,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   openedEntries, openedSectionOpen, onToggleOpenedSection,
   onRemoveOpenedFile, onClearOpenedFiles, onRequestPermission,
   outline, activeOutlineId, onOutlineClick, onPresentFromSection,
-  onToggleTheme, onShowShortcuts, onShowSettings, onShowAbout,
+  onToggleTheme, onShowHelp, onShowSettings, onShowAbout,
+  helpOpen, helpOutline, activeHelpId, onHelpOutlineClick,
   filesSectionOpen, outlineSectionOpen, onToggleFilesSection, onToggleOutlineSection,
   sortDescending, onSortChange,
   searchSectionOpen, onToggleSearchSection, searchQuery, onSearchQueryChange,
@@ -261,7 +267,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const hasFolderOpen = !!folderName;
   const hasOpenedFiles = openedEntries.length > 0;
   const showFilesSection = hasFolderOpen || hasOpenedFiles;
-  const showOutline = !!selectedFile;
+  const helpMode = !!helpOutline;
+  const showOutline = !!selectedFile || helpMode;
+
+  // --- Help outline (replaces the document outline while the help is open) ---
+  const renderHelpOutline = () => (
+    <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', pb: '8px' }}>
+      {helpOutline?.map((h, i) => {
+        const isActive = h.id === activeHelpId;
+        return (
+          <Box
+            key={h.id}
+            component="button" type="button"
+            onClick={() => onHelpOutlineClick?.(h.id)}
+            sx={{
+              width: '100%', display: 'flex', alignItems: 'center', gap: '10px',
+              padding: '5px 12px 5px 20px', border: 0, textAlign: 'left',
+              font: 'inherit', fontSize: 13, lineHeight: 1.35, cursor: 'pointer',
+              background: 'transparent',
+              color: isActive ? tokens.fg1 : tokens.fg2,
+              fontWeight: isActive ? 600 : 400,
+              boxShadow: isActive ? `inset 3px 0 0 ${BRAND.ACCENT}` : 'none',
+              transition: TRANSITION,
+              '&:hover': { background: tokens.hover },
+            }}
+          >
+            <Box component="span" sx={{ width: 16, flexShrink: 0, color: isActive ? BRAND.ACCENT : tokens.fg3, fontSize: 12, fontWeight: 600 }}>{i + 1}</Box>
+            <span>{h.label}</span>
+          </Box>
+        );
+      })}
+    </Box>
+  );
 
   // --- File tree row renderer ---
   const renderNode = (node: DirectoryNode, level: number) => {
@@ -433,7 +470,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </Box>
 
       {/* ===== Main flex area: FILES + OUTLINE ===== */}
-      {!showFilesSection && <Box sx={{ flex: 1 }} />}
+      {!showFilesSection && !helpMode && <Box sx={{ flex: 1 }} />}
+      {!showFilesSection && helpMode && (
+        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', borderTop: `1px solid ${tokens.border}` }}>
+          <SectionHeader label={t('help.outline')} isOpen={outlineSectionOpen} onToggle={onToggleOutlineSection} />
+          {outlineSectionOpen && renderHelpOutline()}
+        </Box>
+      )}
       {showFilesSection && (
         <Box sx={{
           flexShrink: 0, display: 'flex', flexDirection: 'column',
@@ -661,16 +704,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}>
               {/* OUTLINE section header */}
               <SectionHeader
-                label={t('sidebar.outline')}
+                label={helpMode ? t('help.outline') : t('sidebar.outline')}
                 isOpen={outlineSectionOpen}
                 onToggle={onToggleOutlineSection}
-                rightContent={
+                rightContent={helpMode ? undefined : (
                   <span style={{ fontSize: 11, color: tokens.fg3 }}>{t('sidebar.presentHint')}</span>
-                }
+                )}
               />
 
+              {outlineSectionOpen && helpMode && renderHelpOutline()}
+
               {/* OUTLINE content */}
-              {outlineSectionOpen && outline.length > 0 && (
+              {outlineSectionOpen && !helpMode && outline.length > 0 && (
                 <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', pb: '8px' }}>
                   {outline.map((o, i) => {
                     const isActive = o.id === activeOutlineId;
@@ -763,19 +808,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             label: isDark ? t('sidebar.light') : t('sidebar.dark'),
             onClick: onToggleTheme,
           },
-          { icon: <Keyboard sx={{ fontSize: 18 }} />, label: t('sidebar.shortcuts'), onClick: onShowShortcuts, title: t('shortcuts.title') + ' (?)' },
+          { icon: <HelpOutline sx={{ fontSize: 18 }} />, label: t('sidebar.help'), onClick: onShowHelp, title: t('help.open'), active: helpOpen },
           { icon: <Settings sx={{ fontSize: 18 }} />, label: t('header.settings'), onClick: onShowSettings },
           { icon: <InfoOutlined sx={{ fontSize: 18 }} />, label: t('header.about'), onClick: onShowAbout },
-        ].map((btn, i) => (
+        ].map((btn: { icon: React.ReactNode; label: string; onClick: () => void; title?: string; active?: boolean }, i) => (
           <Box
             key={i}
             component="button" type="button"
             title={btn.title}
+            aria-pressed={btn.active}
             onClick={btn.onClick}
             sx={{
               display: 'flex', flexDirection: 'column', alignItems: 'center',
-              gap: '3px', padding: '6px 0', border: 0, background: 'transparent',
-              color: tokens.fg2, fontSize: 11, fontFamily: 'inherit',
+              gap: '3px', padding: '6px 0', border: 0,
+              background: btn.active ? tokens.selBg : 'transparent',
+              color: btn.active ? tokens.selFg : tokens.fg2, fontSize: 11, fontFamily: 'inherit',
               cursor: 'pointer', transition: TRANSITION,
               '&:hover': { background: tokens.hover, color: tokens.fg1 },
             }}

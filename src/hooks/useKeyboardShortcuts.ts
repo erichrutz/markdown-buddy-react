@@ -115,6 +115,7 @@ export const createDefaultShortcuts = (actions: {
   openFiles?: () => void;
   collapseAll?: () => void;
   showHelp?: () => void;
+  showShortcuts?: () => void;
   exitFocusMode?: () => void;
   exportPDF?: () => void;
   refresh?: () => void;
@@ -180,9 +181,18 @@ export const createDefaultShortcuts = (actions: {
 
   if (actions.showHelp) {
     shortcuts.push({
+      key: 'F1',
+      action: actions.showHelp,
+      description: 'Open help',
+      category: 'navigation'
+    });
+  }
+
+  if (actions.showShortcuts) {
+    shortcuts.push({
       key: '?',
       shiftKey: true,
-      action: actions.showHelp,
+      action: actions.showShortcuts,
       description: 'Show keyboard shortcuts',
       category: 'navigation'
     });
